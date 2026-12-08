@@ -27,7 +27,8 @@ and an activity whose lease lapsed is reclaimable by the next pass.
 `blowhorn schedule list` shows each activity and whether it is due.
 `blowhorn schedule get` returns one activity with all fields.
 `blowhorn schedule upsert` creates or updates an activity from a JSON
-payload (`--activity` names the activity; `--expected-fingerprint` rejects the
+payload (`--activity` names the activity; a new activity's number is
+assigned by Blowhorn and printed when the create lands; `--expected-fingerprint` rejects the
 write when the activity changed underneath you). An update that gives a
 completed or failed activity a new `Next Run At`, or changes its `Run At`,
 schedules it again on the same activity: `Status` becomes `scheduled` and
@@ -44,9 +45,29 @@ or pass `--ignore-risk`. A limit the platform publishes still applies.
 
 ## Param values
 
-A param whose type the activity catalog fixes is refused when it does not parse, with the same wording on every surface. An integer param (`limit`, `lookback`, `older_than`, `sample`) must be a whole number, and a boolean param (`headless`, `headed`, `verbose`, `apply`, and the reconcile flag) must be true or false (`1`, `true`, `yes`, `on`, `y`, and their false counterparts). `blowhorn schedule upsert`, the MCP `schedule_upsert` tool, and the desktop editor all refuse the write, so a typo like `limit=2o` never stores a silent 0. An activity already stored with such a value loads as invalid: the pass skips it, and `schedule list` and `schedule why` name the bad param, until a corrected upsert replaces it. An empty param value is absent, and the run takes the flag's default.
+A param whose type the activity catalog fixes is refused when it does not parse, with the same wording on every surface. An integer param (`limit`, `lookback`, `older_than`, `sample`) must be a whole number, and a boolean param (`headless`, `headed`, `verbose`, `apply`, and the reconcile flag) must be true or false (`1`, `true`, `yes`, `on`, `y`, and their false counterparts). `blowhorn schedule upsert`, the MCP `schedule_upsert` tool, and the desktop editor all refuse the write, so a typo like `limit=2o` never stores a silent 0. An activity already stored with such a value loads as invalid: the pass never runs it, and `schedule list` and `schedule why` name the bad param, until a corrected upsert replaces it. When such an activity falls due, the pass claims it only to record why on Blowhorn: its last outcome reads failed, with `Blowhorn cannot run this schedule:` and the reasons as its last error, so whoever made the schedule sees the cause there too. An empty param value is absent, and the run takes the flag's default.
 
 A new write must also carry every param the activity catalog marks required for its command (`follow` needs `target`, for example). `blowhorn schedule upsert`, the MCP `schedule_upsert` tool, and the desktop editor refuse a write without one in the same words, for example `Missing param “target” for command “follow”: an unattended run cannot do without it`, because a scheduled run has no one to ask and would fail every time. The rule applies to new writes only: an activity stored before it still loads and runs.
+
+## Schedules Blowhorn cannot address
+
+Blowhorn numbers every schedule (`params.rowNumber`). A schedule
+that reaches the pass with no number, or two live schedules that share one,
+never fail the whole list: the other activities still run. Such a schedule
+is never run. When it falls due, the pass claims it to record why on Blowhorn
+Cloud, as above, naming it by its name and id.
+
+## Dry runs, cancelled schedules and a content item target
+
+| Schedule field | What the pass does |
+|---|---|
+| `dryRun` true | Runs the activity with `--dry-run`: it rehearses, writes its run record, and never posts or acts on a platform. An activity that reaches Hacker News, whose dry run still signs in, is held and never claimed |
+| `status` `cancelled` | Never due and never claimed, `trigger-now` included, until it is set to `scheduled` or `pending` again |
+| `targetType` `content_item` with a `targetId` | A `post` activity posts that one content item and no other item of its queue; any other activity ignores the target |
+
+A run that wrote its run record releases its claim with the record's event
+(`outcomeEventId`), so Blowhorn links the schedule's last outcome to the
+run's detail.
 
 ## Recurrence
 
@@ -77,7 +98,8 @@ cannot do the work is refused by name before anything opens.
 
 An activity may carry its own Risk Profile: set the `Risk Profile`
 column to `cautious`, `standard` or `brisk` (or write
-`risk_profile=cautious` in its Params), and that activity runs that
+`risk_profile=cautious` in its Params; Blowhorn stores it as the
+schedule's `posture`), and that activity runs that
 preset end to end (pace, caps, quiet hours and the pause after a
 sign-in challenge) while the same profile on the same platform runs
 its usual preset everywhere else. Leave it blank and the activity
@@ -109,7 +131,9 @@ are listed under
 
 An activity may carry its own visibility: write `visibility=private`
 in its Params and that activity's completed runs stay inside your org,
-never appearing in the public activity feed on blowhorn.ai. Leave the
+never appearing in the public activity feed on blowhorn.ai. Blowhorn
+stores it as the schedule's `visibility` (`public`, `org` or `private`);
+`org` keeps runs off the public feed as `private` does. Leave the
 entry out, or set it to `public`, and the activity follows your
 account's [Share my activity publicly](/docs/how-to/settings/share-activity/)
 setting. The account setting still wins: with it off, nothing from any

@@ -114,6 +114,36 @@ Each screen reads live state when it opens. Until you are signed in and the
 extension is ready, every place but Home is locked. See
 [Set up Blowhorn at first muster](/docs/how-to/set-up/first-muster-setup/).
 
+### Messages in the lower-right corner
+
+When something you did lands (a post approved, denied, saved, added or deleted) or
+fails, a short message appears in the lower-right corner, above the round plus
+button. It shows who acted, as which profile and where, and hovering the
+sentence shows the exact time. When there are more people or platforms than
+fit, each group ends in a count such as +2; hover it to see who or where.
+
+- **Click a message to open what it is about.** An approved, denied, saved or added
+  post opens that post; a deleted post opens the post list. The message closes as it
+  opens. With the keyboard, Tab to the message and press Enter or Space.
+- **An error message takes you to the fix, without leaving where you are.** If
+  your order could not be kept while you went to connect an account, clicking
+  the message brings you back to that platform in the order, with everything
+  you wrote still there; if you had cancelled the order, it opens again first.
+  If an extension update did not open during setup, clicking the message brings
+  you to the setup step's Update button.
+- **The X only closes it**, and Esc closes the newest message.
+- **At most three show at once, and an error is never pushed out by good news.**
+  A new message replaces the oldest one that went well. When all three are
+  errors, a new error replaces the oldest error, and a message that went well
+  is not shown (what it says is on the item itself).
+- **Messages that arrive together become one.** The same kind of message
+  within two seconds joins the one on screen, for example "Kate Lee and 4 others
+  approved post 12" or "3 posts approved". A message that asks you to do
+  something next, for example an approved post that is still a draft, always
+  stays its own message.
+- A message that went well leaves after a few seconds, and stays while your
+  pointer or focus is on it. An error stays until you close it.
+
 ### The duty switch
 
 The switch at the bottom of the rail covers this computer only: **On duty** or
@@ -265,7 +295,9 @@ Home has two tabs:
 - **Today:** whether Blowhorn is working and whether it needs you, your results,
   recent activity and what went wrong. The **Fleet** card lists every computer
   with its own duty switch. **Needs you** offers **Reconnect** for any account
-  that has signed out.
+  that has signed out, and **Review N held posts** when posts wait for a
+  person's approval; the rail marks Home with a dot while they wait. See
+  [Approve posts an AI app wrote](/docs/how-to/publish/approve-ai-app-posts/).
 - **Resources:** tips, videos and the latest articles from Blowhorn.
 
 ## Performance
@@ -328,6 +360,8 @@ it with the X or Esc and you are back where you were.
   sharing. See [Change how the app looks](/docs/how-to/settings/appearance/).
 - **Connections:** your Google Drive connections: connect, check again, rename
   and disconnect. See [Connect Google Drive](/docs/how-to/set-up/connect-google-drive/).
+  **Connected AI apps** shows the address AI apps connect to (copy it into
+  the app) and says how to end an app's access.
 - **Background & updates:** startup, staying on duty after you quit, the
   update channel and uninstall.
 - **Setup:** guided setup and the extension card, which sets the

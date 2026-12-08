@@ -141,6 +141,9 @@ What each public command needs, and which engine answers it:
 | `analytics import-exports` | - | - | - | yes | yes | - | rust | no | destructive | - | yes |
 | `analytics operations` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
 | `analytics pages` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
+| `approvals approve` | - | - | - | - | - | - | rust | no | hidden | - | yes |
+| `approvals deny` | - | - | - | - | - | - | rust | no | hidden | - | yes |
+| `approvals list` | - | - | - | - | - | - | rust | no | ro | - | yes |
 | `auth anonymous-usage-stats` | - | - | - | - | yes | - | rust | yes | destructive | - | yes |
 | `auth login` | - | - | - | - | yes | - | rust | yes | destructive | - | yes |
 | `auth logout` | - | - | - | - | yes | - | rust | yes | hidden | - | yes |

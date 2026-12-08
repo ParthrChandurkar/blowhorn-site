@@ -139,8 +139,11 @@ An activity is posted only when both of these say yes:
 2. **Not held for approval.** Your Blowhorn account holds an activity for
    approval when it was written under a policy that requires approval -
    for example, an AI app's write when your plan includes approval before
-   publishing. Until someone with the right to decide approves it there,
-   a marked-ready activity reads as `held` and no run picks it up. An
+   publishing. Until someone with the right to decide approves it (in the
+   desktop app's **Review held posts**, or with `blowhorn approvals
+   approve`; see [Approve posts an AI app wrote](/docs/how-to/publish/approve-ai-app-posts/)),
+   a marked-ready activity reads as `held` and no run picks it up.
+   Approving lifts the hold only: a draft stays a draft. An
    activity your account never held, and any activity read from an
    account that does not report holds, is held by nothing.
 

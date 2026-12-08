@@ -54,16 +54,17 @@ In a new chat, ask:
 
 > Which Blowhorn tools do you have?
 
-Cloud 1.0.415 serves 23 tools, so you should see 23 tools: 13 reads,
-`listContentItems`, `getContentItem`, `getEvents`, `getConnections`,
-`getPlatformSessions`, `listSchedules`, `getScheduleById`,
-`getMediaAssetQuota`, `listMediaAssets`, `getMediaAsset`,
-`getChromeProfileMappings`, `getOrgSchedulePause` and
-`getOrgScheduleStop`, and 10 writes, `insertContentItem`,
+Cloud 1.0.415 serves 23 tools, so you should see 23 tools: thirteen
+reads, `listContentItems`, `getContentItem`, `getEvents`,
+`getConnections`, `getPlatformSessions`, `listSchedules`,
+`getScheduleById`, `getMediaAssetQuota`, `listMediaAssets`,
+`getMediaAsset`, `getChromeProfileMappings`, `getOrgSchedulePause` and
+`getOrgScheduleStop`, and ten writes, `insertContentItem`,
 `updateContentItem`, `updateContentItemFields`, `retractContentItem`,
 `createMediaAsset`, `completeMediaAsset`, `createSchedule`,
 `updateSchedule`, `updateOrgSchedulePause` and `updateOrgScheduleStop`.
-Newer Cloud versions add more tools; `tools/list` shows the current set.
+Newer Cloud versions add more tools; `tools/list` shows the current
+set.
 If the list is empty, or the client says it cannot connect, check the
 URL and the token, then restart Claude Desktop. A `401` means the
 header is missing, the token is no longer valid, or you need to sign
@@ -81,13 +82,17 @@ This step writes nothing.
 ## 4. Before you let it write {#section-4-before-you-let-it-write}
 
 Stop here for this lesson, and read this before you ask the assistant
-to write anything. The 10 write tools each need a write scope: the
+to write anything. The ten write tools each need a write scope: the
 content and media writes need `content:write`, `createSchedule` and
 `updateSchedule` need `schedule:write`, and `updateOrgSchedulePause`
-and `updateOrgScheduleStop` need `controls:write`. A content item an
-assistant writes stays a draft unless it is marked ready. Your desktop
-app posts a ready item on your own schedule, so a post your assistant
-adds and marks ready goes out when your schedule picks it up. The assistant cannot publish
+and `updateOrgScheduleStop` need `controls:write`. Four of them save,
+change or retract content items and two upload an image or video
+through your Google Drive. The other four create or change schedules
+and pause or stop an organization's scheduled work. A content item they save does not wait for
+your approval: your desktop app posts it on your own schedule, so a
+post your assistant adds goes out when your schedule picks it up. An
+upload alone is never posted; it goes out only when a content item
+names it. The assistant cannot publish
 directly, approve or run a job; the app does the posting. Approval before publishing is a plan feature
 ([Pricing](https://blowhorn.ai/pricing)), and no plan includes it yet.
 
