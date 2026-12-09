@@ -75,9 +75,10 @@
         </ol>
 
         {{- with site.Data.tells.thanks }}
-        <div class="tells-thanks glass">
+        <div class="tells-thanks">
+          <img class="tells-thanks-logo" src="{{ "assets/brand/logo/tells/tells-icon.svg" | relURL }}" alt="" width="96" height="96" loading="lazy">
           <p>{{ .text }}</p>
-          <a class="button button-secondary" href="{{ partial "tells-link.html" (dict "placement" "thanks") }}">{{ .link }}</a>
+          <a class="button tells-thanks-button" href="{{ partial "tells-link.html" (dict "placement" "thanks") }}">{{ .link }}</a>
         </div>
         {{- end }}
 

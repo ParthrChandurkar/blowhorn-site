@@ -4244,7 +4244,9 @@ a.docs-card.platform-card[href$="/facebook/"]::before { background-image: url(".
   .tells-callout { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: var(--space-8); }
 }
 
-/* /download/thanks/: one small card after the install steps. */
+/* /download/thanks/: one small card after the install steps. It has its own
+   coral fill and the Blowhorn Tells logo, so it does not look like the glass
+   panels around it. Coral #EE5A44 with near-black text is 4.8:1. */
 .tells-thanks {
   display: flex;
   flex-direction: column;
@@ -4255,10 +4257,21 @@ a.docs-card.platform-card[href$="/facebook/"]::before { background-image: url(".
   padding: var(--card-pad);
   border-radius: var(--radius-lg);
   text-align: center;
+  background: var(--coral);
+  color: var(--near-black);
 }
-.tells-thanks p { margin: 0; color: var(--ink-muted); max-width: var(--text-measure); }
+.tells-thanks-logo { flex: none; width: 112px; height: 112px; }
+.tells-thanks p { margin: 0; color: var(--near-black); font-weight: 500; max-width: var(--text-measure); }
+.tells-thanks .tells-thanks-button {
+  background: var(--near-black);
+  border-color: var(--near-black);
+  color: var(--white);
+}
+.tells-thanks .tells-thanks-button:hover { background: var(--charcoal); border-color: var(--charcoal); }
+.tells-thanks .tells-thanks-button:focus-visible { outline: 2px solid var(--near-black); outline-offset: 3px; }
 @media (min-width: 720px) {
-  .tells-thanks { flex-direction: row; justify-content: space-between; text-align: left; }
+  .tells-thanks { flex-direction: row; justify-content: flex-start; gap: var(--space-6); text-align: left; }
+  .tells-thanks p { flex: 1 1 auto; }
   .tells-thanks .button { flex: none; }
 }
 
