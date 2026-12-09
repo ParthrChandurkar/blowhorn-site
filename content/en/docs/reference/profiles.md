@@ -185,21 +185,23 @@ stops the run before anything is sent, with its own next step:
   account recorded for the profile when no handle is stored;
 - its access is still fresh. If not, open bsky.app once and run it again.
 
-Then Blowhorn lists the account's app passwords, makes one named
+Then Blowhorn lists the account's app passwords and makes one named
 `Blowhorn <profile>` (or `Blowhorn <profile> 2` and so on when that name is
-taken) with direct message access (it can read and send direct messages, not only post), signs in with it, reads your direct
+taken) with direct message access (it can read and send direct messages, not only post). It signs in with it, reads your direct
 messages once to check they are reachable, and stores the handle and the
 new password in the profile's Bluesky credential. If the sign-in or that
 check fails, or your account does not save it, the new app password is
-deleted again and nothing is stored. Blowhorn never refreshes or ends your
-bsky.app sign-in, so you stay signed in there. Turning Bluesky off later does not
-delete the app password on Bluesky: remove it in bsky.app under Settings, Privacy and
-security, App passwords.
+deleted again and nothing is stored.
 
-If Blowhorn cannot tell which server holds your account, or cannot reach it, once those checks have
-passed, the outcome is `refused` (the row says `failed (refused)`), not `not_eligible`: nothing is
-sent with your sign-in, and the reason says to open bsky.app once and turn Bluesky on again, or paste
-an app password instead. `not_eligible` is only for the checks above.
+Blowhorn never refreshes or ends your bsky.app sign-in, so you stay signed in
+there. Turning Bluesky off later does not delete the app password on Bluesky:
+remove it in bsky.app under Settings, Privacy and security, App passwords.
+
+If Blowhorn cannot tell which server holds your account, or cannot reach it,
+once those checks have passed, the outcome is `refused` (the row says `failed
+(refused)`), not `not_eligible`. Nothing is sent with your sign-in, and the
+reason says to open bsky.app once and turn Bluesky on again, or paste an app
+password instead. `not_eligible` is only for the checks above.
 
 `--dry-run` makes the same checks and sends nothing. With `--json`, standard
 output is one JSON document and nothing else: `ok`, `dry_run`, `rows` and
@@ -211,16 +213,15 @@ sentence; what Bluesky's server wrote goes only to the `--debug` log.
 
 ## The Chrome column
 
-The Chrome column says which real Chrome profile a Blowhorn profile acts
-in on this computer. It is kept on this computer for your macOS user and
-the Blowhorn account and organization you are signed in to, keyed by the
-profile's id, because a Chrome profile exists on one Mac and nowhere else;
-another Blowhorn account signed in here, or your account in another
-organization, never sees or changes it. `blowhorn chrome map` writes it; `blowhorn chrome unmap`
-clears it. A browser run with no mapping for its profile refuses
-before anything opens, and never falls back to another profile. The
-mapping is identity, never permission: it says where the run acts, not
-what it may do.
+The Chrome column says which real Chrome profile a Blowhorn profile acts in on
+this computer. It is kept on this computer for your macOS user and the Blowhorn
+account and organization you are signed in to, keyed by the profile's id,
+because a Chrome profile exists on one Mac and nowhere else. Another Blowhorn
+account signed in here, or your account in another organization, never sees or
+changes it. `blowhorn chrome map` writes it; `blowhorn chrome unmap` clears it.
+A browser run with no mapping for its profile refuses before anything opens,
+and never falls back to another profile. The mapping is identity, never
+permission: it says where the run acts, not what it may do.
 
 ## Related
 

@@ -27,6 +27,7 @@ each stage as it is reached (`Dry fire · signin · signed in to LinkedIn`).
 It writes nothing to your Blowhorn account - no post, routine, ledger entry
 or run record - and `--json` ends with the result. Hacker News is refused,
 because its dry run signs in. The app's New order uses it for **Dry fire**.
+
 A YouTube upload from a profile without a Data API consent is walked
 through Studio's upload dialog as far as the Visibility page and stops
 before the final button, so nothing is published. Studio saves the upload

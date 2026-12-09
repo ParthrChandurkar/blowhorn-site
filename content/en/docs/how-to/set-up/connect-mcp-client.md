@@ -8,39 +8,36 @@ Connect an MCP client to Blowhorn's hosted MCP server at
 `https://mcp.blowhorn.ai`. `https://mcp.blowhorn.ai/mcp` still works for
 setups saved before December 2026, with its own metadata at
 `https://mcp.blowhorn.ai/.well-known/oauth-protected-resource/mcp`. The
-server is Streamable HTTP. Cloud
-1.0.415 serves 23 tools. Thirteen reads: `listContentItems`,
-`getContentItem`, `getEvents`, `getConnections`, `getPlatformSessions`,
-`listSchedules`, `getScheduleById`, `getMediaAssetQuota`,
-`listMediaAssets`, `getMediaAsset`, `getChromeProfileMappings`,
-`getOrgSchedulePause` and `getOrgScheduleStop`. Ten writes:
-`insertContentItem`, `updateContentItem`, `updateContentItemFields`,
-`retractContentItem`, `createMediaAsset`, `completeMediaAsset`,
-`createSchedule`, `updateSchedule`, `updateOrgSchedulePause` and
-`updateOrgScheduleStop`. Newer Cloud versions add more tools; `tools/list` shows the current set.
-The content and media writes need the `content:write` scope, the
-schedule writes `createSchedule` and `updateSchedule` need
-`schedule:write`, and `updateOrgSchedulePause` and
-`updateOrgScheduleStop` need `controls:write`. The
-content writes add or change content in your queue. An item the
-assistant writes stays a draft unless it is marked ready
-(`data.approved` true); the assistant cannot approve. Approval before
-publishing is a plan entitlement no plan includes yet
-([Pricing](https://blowhorn.ai/pricing)), so a ready item is not held
-and your desktop app posts it on your own schedule. No hosted tool
-publishes, approves or runs anything. The schedule tools can create or
-change schedules and pause or stop an organization's scheduled work,
-but the desktop app still does the posting from your computer. Have the
-assistant show you a draft before it writes. An organization's daily
-cap on items created by AI apps refuses a create with `429` once
-reached. Send the `idempotencyKey` argument on `insertContentItem`, and
-`expectedFingerprint` from the latest read on update. A token without
-`content:write` is refused with `403 insufficient_scope`. The media
-writes upload an image or video through your Google Drive, as in
-[Upload images and video](#upload-images-and-video). The server also
-serves the resource `cloud://account/context` and two prompts,
-`draft-posts` and `weekly-results`, and no sampling. Where a tool needs an
-organization, pass it as the `organizationId` argument.
+server is Streamable HTTP. Cloud 1.0.416 and later serve 37 tools: 27
+reads and ten writes.
+
+The reads show your queue, uploads, profiles and
+workspaces, connections and computers, schedules, approval requests,
+activity and plan. The writes save, change or retract content items,
+upload an image or video through your Google Drive, create or change
+schedules, and pause or stop an organization's scheduled work. The
+[MCP server reference](/docs/reference/mcp-server/#the-hosted-gateway)
+lists every tool with the scope it needs; `tools/list` shows the
+current set. The server also serves the resource
+`cloud://account/context` and two prompts, `draft-posts` and
+`weekly-results`, and no sampling. Where a tool needs an organization,
+pass it as the `organizationId` argument.
+
+Each tool needs its own scope, and the client asks for the scopes when
+you sign in: the content and media writes need `content:write`, the
+schedule writes `schedule:write`, and the organization pause and stop
+`controls:write`. An item the assistant writes stays a draft unless it
+is marked ready (`data.approved` true), and the assistant cannot
+approve. Approval before publishing is a plan entitlement no plan
+includes yet ([Pricing](https://blowhorn.ai/pricing)), so a ready item
+is not held and your desktop app posts it on your own schedule.
+
+Once your plan includes it, what the assistant writes waits for a person
+([Approve posts an AI app wrote](/docs/how-to/publish/approve-ai-app-posts/)).
+No hosted tool publishes, approves, runs anything on demand or reads a
+secret. Have the assistant show you a draft before it writes. Send the
+`idempotencyKey` argument on `insertContentItem`, and
+`expectedFingerprint` from the latest read on an update.
 
 Sign in with OAuth when the client can. A client that supports MCP
 OAuth 2.1 needs only the URL. Dynamic client registration and PKCE are
@@ -208,16 +205,6 @@ Bearer header when Windsurf does not finish OAuth.
 
 ### Gemini CLI
 
-Install the Blowhorn extension, which is
-[listed in the Gemini CLI extensions gallery](https://geminicli.com/extensions/?name=blowhorn-aiblowhorn-mcp):
-
-```bash
-gemini extensions install https://github.com/blowhorn-ai/blowhorn-mcp
-```
-
-The extension points Gemini CLI at the hosted server. Or add the server
-directly, without the extension:
-
 ```bash
 gemini mcp add --transport http blowhorn https://mcp.blowhorn.ai
 ```
@@ -260,11 +247,11 @@ were checked in the Muse app 15.1 on macOS:
 The connector then shows under Settings, Connectors, Connected as
 **Blowhorn - Custom**, where **Disconnect** removes it.
 
-An OAuth connection that is granted `content:read` without
-`content:write` is read-only: it can call the reads, and every write is
-refused. The client chooses the scopes it asks for, and Blowhorn's
-consent screen allows or denies them together, so the connection is
-read-only only when Muse asks for the read scope alone. A Bearer token
+An OAuth connection that is granted only read scopes is read-only: it
+can call the reads it was granted, and every write is refused. The
+client chooses the scopes it asks for, and Blowhorn's consent screen
+allows or denies them together, so the connection is read-only only
+when Muse asks for read scopes alone. A Bearer token
 is never read-only: it acts with your own permissions. See
 [A read-only connection](/docs/reference/mcp-server/#a-read-only-connection).
 
@@ -300,13 +287,17 @@ Blowhorn's local server on your Mac. It connects to the hosted server
 at `https://mcp.blowhorn.ai`. No token or header is needed for the
 add step: you sign in with OAuth.
 
-The hosted server has the 23 tools named at the top of this page, so
-your bot can read your queue, a post, your activity, your connections,
-where your social accounts are signed in and your schedules, can
+The hosted server has the 37 tools described at the top of this page,
+so your bot can read your queue, a post, your profiles, your activity,
+your connections, where your social accounts are signed in, your
+schedules and what waits for approval. It can
 add or change a post in your queue, can create or change schedules and
 pause or stop your organization's scheduled work, and can upload an
-image or video through your Google Drive. The writes need a write
-scope: `content:write`, `schedule:write` or `controls:write`, as the
+image or video through your Google Drive.
+
+Each tool needs its own
+scope, the writes `content:write`, `schedule:write` or
+`controls:write`, as the
 [MCP server reference](/docs/reference/mcp-server/#the-hosted-gateway)
 lists for each tool. They do not publish, approve or run anything: your
 desktop app posts what they write on your own schedule, and an item
@@ -315,8 +306,8 @@ includes approval before publishing, a ready item is not held for you
 to approve. To publish right away instead, use the
 [CLI](/docs/how-to/publish/post-content/) or
 [blowhorn-axi](/docs/reference/cli/blowhorn-axi/) on the Mac where
-Blowhorn runs, or the desktop app's own process described in the
-[MCP server reference](/docs/reference/mcp-server/).
+Blowhorn runs, or the desktop app's own process described in the [MCP
+server reference](/docs/reference/mcp-server/).
 
 1. In a chat with your bot, ask it to add a custom MCP server. Say
    "custom" so the bot does not look in the catalog:
@@ -334,7 +325,7 @@ Blowhorn runs, or the desktop app's own process described in the
    > Which Blowhorn tools do you have? Then list my Blowhorn
    > connections.
 
-   The bot should list the 23 tools above and answer from
+   The bot should list the 37 tools above and answer from
    `getConnections`. Where a tool needs an organization, it is passed
    as the `organizationId` argument.
 
@@ -375,7 +366,7 @@ MCP.
 5. Save, then complete the Blowhorn OAuth sign-in.
 6. Pick the tools in an MCP Gateway.
 
-The tools are the 23 tools named at the top of this page.
+The tools are the 37 tools described at the top of this page.
 This is a connection in your Arcade account. Blowhorn is not listed in
 Arcade's public catalog.
 
@@ -384,10 +375,11 @@ Arcade's public catalog.
 
 ## Upload images and video
 
-Before the first upload, connect Google Drive once, in a browser,
-through `GET /api/integrations/gdrive/authorize` on the same Cloud host
-you are signed in on. The agent cannot do this step and never signs in
-to Google. Only the `gdrive` backend is served.
+Before the first upload, connect Google Drive once, from the desktop
+app's Settings or in a browser, as in
+[Connect Google Drive](/docs/how-to/set-up/connect-google-drive/). The agent cannot do
+this step and never signs in to Google. Only the `gdrive` backend is
+served.
 
 1. `getMediaAssetQuota` lists the limits and your live
    `driveConnections` (an empty array, never null, when there is none).
@@ -403,9 +395,9 @@ to Google. Only the `gdrive` backend is served.
 5. `insertContentItem` or `updateContentItem` with `mediaAssetIds` (at
    most 20 distinct ready assets).
 6. Your desktop app posts the item on your own schedule once it is
-   marked ready. There is no hosted approve or post tool. Until your
-   plan includes approval before publishing, a ready item does not wait
-   for a person.
+   marked ready and not held for approval. There is no hosted approve
+   or post tool. Until your plan includes approval before publishing,
+   a ready item does not wait for a person.
 
 The posted item carries the asset, not any link in `image_url`,
 `video_url` or `gdrive_link`. Name one asset per item: a post takes one
@@ -515,10 +507,15 @@ Start with a read, and read the result before you ask for another:
 
 > What events do you see, and which connections are set up?
 
+> Which of my posts are waiting for approval?
+
+> Which computers are running Blowhorn right now?
+
 A request to publish right away, approve or run a post has no tool on
-this server. The assistant should say so. It can save a content item,
-create or change a schedule, pause or stop scheduled work, or upload
-media when its connection has `content:write`;
+this server. The assistant should say so. It can save a content item
+or upload media when its connection has `content:write`, create or
+change a schedule with `schedule:write`, and pause or stop scheduled
+work with `controls:write`;
 read [what the writes do](/docs/reference/mcp-server/#what-the-writes-do)
 before you ask for one.
 
@@ -536,7 +533,17 @@ before you ask for one.
 - **A tool call returns 401 after the client connected.** The sign-in
   expired, or the token was revoked. Sign in again, or create a new
   token and update the header.
-- **The tool list is not the 23 tools.** A different set of tools
+- **A tool call answers `403 insufficient_scope`.** The client was not
+  granted the scope that tool needs. Every tool needs its own scope,
+  reads included, and a connection made before Cloud 1.0.415 may hold
+  none. Sign in again from the client so it asks for the scopes; if the
+  sign-in then fails with `invalid_scope`, remove the server from the
+  client and add it again.
+- **A tool call answers `plan_required`.** The organization's plan does
+  not include what the tool needs, and nothing was done. An
+  Organization Admin or Organization Owner can change the plan; see
+  [When your plan does not include a tool](/docs/reference/mcp-server/#when-your-plan-does-not-include-a-tool).
+- **The tool list is not the 37 tools.** A different set of tools
   means the client is pointed at a different server: set the URL to
   `https://mcp.blowhorn.ai` and remove any command that starts a local
   process. The same tools with one more or one fewer means the hosted

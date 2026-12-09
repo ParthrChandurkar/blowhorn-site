@@ -111,11 +111,13 @@ the app, with nothing else to install.
 
 Updates come from the same releases page, and you need no GitHub account
 for them. The app checks for a newer release every four hours (or when you
-press **check now**), and once more each time you open it. When an installed
-Blowhorn opens and that check finds a newer release it can install, a
-prompt in the console window asks before anything is downloaded. **Update now** downloads,
-installs and reopens the app, with its progress over the whole window; if the
-install fails, that window says so and your current version is put back. **Later** installs nothing and skips that
+press **check now**), and once more each time you open it.
+
+When an installed Blowhorn opens and that check finds a newer release it can
+install, a prompt in the console window asks before anything is downloaded.
+**Update now** downloads, installs and reopens the app, with its progress
+over the whole window; if the install fails, that window says so and your
+current version is put back. **Later** installs nothing and skips that
 version, so the next release asks again; **Update** in the app still offers
 it meanwhile. The **?** icon next to the title explains how the update
 installs.

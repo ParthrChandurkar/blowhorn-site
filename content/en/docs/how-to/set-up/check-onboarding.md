@@ -9,7 +9,9 @@ weight: 36
 through a dry run of the first post, and Create account on its own. It uses the app you just built
 (`desktop/out`), a local stand-in for the Blowhorn service, and a throwaway Google Chrome
 profile. It does not sign in to a social platform, and it does not open your
-own Chrome profile. The throwaway Chrome has two profiles, as a person's now
+own Chrome profile.
+
+The throwaway Chrome has two profiles, as a person's now
 does: Chrome's main profile, started once and left empty, and a second profile
 set aside for Blowhorn, which gets the extension and any planted logins. The
 walk passes the Chrome profile intro and checks that the Chrome profiles screen
@@ -133,13 +135,14 @@ Each step prints its name. Each variant writes its run to
 prints at the start: `shots/` holds a screenshot per step, `logs/electron.log`
 the app's output, and `run.json` each step's outcome. When the next-run step ran, `run.json` also
 records the rail's duty kind and whether this Mac's service is registered, so a failure says which
-branch it took. A failure names the step,
-leaves a screenshot of that screen, and records the failure in `run.json`. If
-the local Cloud stand-in raises, the check stops and prints that error. The
-folder is git-ignored and nothing prunes it, so delete old runs when you no
-longer need them. Pass `ONBOARDING_E2E_ARTIFACTS` to put the screenshots and
-the log in a directory you choose; `run.json` is then written only if that
-directory is inside `data/cache/e2e/` or `BLOWHORN_LIVE_EVIDENCE_DIR`.
+branch it took.
+
+A failure names the step, leaves a screenshot of that screen, and records the failure
+in `run.json`. If the local Cloud stand-in raises, the check stops and prints that
+error. The folder is git-ignored and nothing prunes it, so delete old runs when you no
+longer need them. Pass `ONBOARDING_E2E_ARTIFACTS` to put the screenshots and the log
+in a directory you choose; `run.json` is then written only if that directory is inside
+`data/cache/e2e/` or `BLOWHORN_LIVE_EVIDENCE_DIR`.
 
 A desktop release runs this check once, after it makes the DMG, with
 `--app` pointed at the app inside the mounted DMG. A broken onboarding
@@ -154,20 +157,22 @@ On macOS the Chrome for this check is launched with a throwaway
 and `--password-store=basic`. A user-data directory outside that temp
 directory is refused. Every Chrome Blowhorn itself starts on that folder
 during the check, such as the extension's store page during setup, carries
-the same two switches, so macOS never shows "Keychain Not Found". The
-check also sets `BLOWHORN_MUTE_AUDIO=1`, so the app and every Chrome it
-starts stay silent. On macOS it is quiet too (`BLOWHORN_QUIET_WINDOWS=1`):
-the app's window stays invisible and never takes the focus, and the
-throwaway Google Chrome starts with no window, so you can keep working
-while it runs. Run it with `BLOWHORN_QUIET_WINDOWS=0` to watch the windows. The
-throwaway Chrome profile has no Google account, like many people's: the
-email in the wizard is what finds the person in the local Cloud. The happy
-path ends by checking that `blowhorn chrome profiles --json` still reports
-identity `ok` for the Chrome profile it mapped. A `drift` there means the
-mapping no longer matches what Chrome shows, and every later run of that
-profile would be refused. The check runs only in the installed Google Chrome
-and loads the unpacked extension into it over the debugging pipe. If Google
-Chrome is missing, or will not load the extension, the check stops and says so.
-It never downloads or falls back to another browser. The check also sets
-`BLOWHORN_KEYCHAIN=0`, so the engine keeps the fixture token in the
-throwaway home and does not write the login keychain.
+the same two switches, so macOS never shows "Keychain Not Found".
+
+The check also sets `BLOWHORN_MUTE_AUDIO=1`, so the app and every Chrome it starts
+stay silent. On macOS it is quiet too (`BLOWHORN_QUIET_WINDOWS=1`): the app's window
+stays invisible and never takes the focus, and the throwaway Google Chrome starts with
+no window, so you can keep working while it runs. Run it with
+`BLOWHORN_QUIET_WINDOWS=0` to watch the windows.
+
+The throwaway Chrome profile has no Google account, like many people's: the email in
+the wizard is what finds the person in the local Cloud. The happy path ends by
+checking that `blowhorn chrome profiles --json` still reports identity `ok` for the
+Chrome profile it mapped. A `drift` there means the mapping no longer matches what
+Chrome shows, and every later run of that profile would be refused.
+
+The check runs only in the installed Google Chrome and loads the unpacked extension
+into it over the debugging pipe. If Google Chrome is missing, or will not load the
+extension, the check stops and says so. It never downloads or falls back to another
+browser. The check also sets `BLOWHORN_KEYCHAIN=0`, so the engine keeps the fixture
+token in the throwaway home and does not write the login keychain.

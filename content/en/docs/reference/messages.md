@@ -97,15 +97,21 @@ retrying, and never retry to beat the limiter.
 [Job options and schedules](/docs/reference/jobs/).
 
 `Could not download the media: ...`: the activity's `Image URL`, `GDrive
-Link`, or `Video URL` could not be fetched, and the sentence says why - the
-host could not be reached after its retries, accepted the connection and sent
-nothing for 30 seconds, took longer than 10 minutes to send the file, broke
-off mid-transfer, answered with an HTTP error, sent a file over Blowhorn's cap
-(25 MiB for an image, 1024 MiB for a video), or sent something that is not a
-PNG, JPEG, GIF, WebP, HEIC, MP4, MOV, or WebM file (often a sign-in page: make
-the link public or download it yourself). The activity fails and stays
-pending; nothing was published, and the run goes on to the next activity. The
-caps are Blowhorn's own, not a platform's limit.
+Link`, or `Video URL` could not be fetched, and the sentence says why. The
+host:
+
+- could not be reached after its retries;
+- accepted the connection and sent nothing for 30 seconds;
+- took longer than 10 minutes to send the file;
+- broke off mid-transfer;
+- answered with an HTTP error;
+- sent a file over Blowhorn's cap (25 MiB for an image, 1024 MiB for a video);
+- or sent something that is not a PNG, JPEG, GIF, WebP, HEIC, MP4, MOV, or
+  WebM file (often a sign-in page: make the link public or download it
+  yourself).
+
+The activity fails and stays pending; nothing was published, and the run goes
+on to the next activity. The caps are Blowhorn's own, not a platform's limit.
 
 An activity `clicked, outcome not read` is not an error: the sending control
 was clicked and no confirmation was read back. Check the platform,

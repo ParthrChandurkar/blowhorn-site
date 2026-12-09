@@ -30,13 +30,14 @@ the choice for everyone, a track from Safety on (slow end, in the
 brand's teal blue) through Weapons tight (teal) to Weapons free (fast
 end, in coral). The same choice shows as a mini-slider in
 the menu-bar popover, which opens Posture, and changing it anywhere
-changes it everywhere. Or use
-`blowhorn risk set cautious`. `blowhorn risk show` says which preset is
-in effect and where it came from, and `blowhorn risk grid` lists every
-profile on every platform. Any single dial you set yourself wins over
-the preset for that dial, and the rest of the preset still applies
-around it; a profile with a dial set outside the preset is a custom
-profile, not a fourth preset you can pick.
+changes it everywhere.
+
+Or use `blowhorn risk set cautious`. `blowhorn risk show` says which preset
+is in effect and where it came from, and `blowhorn risk grid` lists every
+profile on every platform. Any single dial you set yourself wins over the
+preset for that dial, and the rest of the preset still applies around it; a
+profile with a dial set outside the preset is a custom profile, not a fourth
+preset you can pick.
 
 ## Set one platform for everyone
 
@@ -57,15 +58,16 @@ The choice is kept with your organization, so every computer you run
 Blowhorn on uses it. If your organization cannot keep it yet, it is saved on
 this computer only: the command says `scope: this_computer` with the reason,
 the app says so in one line under the grid, and the chip's slider reads
-**Set here, on this computer only**. Each grid cell shows only its rules of
-engagement (Safety on, Weapons tight or Weapons free), or Warming with the
-preset it returns to under it; hold the
-pointer over a chip to see where its choice comes from. Your organization's choice for that platform comes
-first, so when it already has one, the command says it still applies on
-every computer and this computer's choice has no effect until an
-organization admin clears it. Choose **Follows Everyone** under the same
-chip's slider, or run `blowhorn risk set default --platform linkedin`, to
-clear it.
+**Set here, on this computer only**.
+
+Each grid cell shows only its rules of engagement (Safety on, Weapons tight
+or Weapons free), or Warming with the preset it returns to under it; hold the
+pointer over a chip to see where its choice comes from. Your organization's
+choice for that platform comes first, so when it already has one, the command
+says it still applies on every computer and this computer's choice has no
+effect until an organization admin clears it. Choose **Follows Everyone**
+under the same chip's slider, or run `blowhorn risk set default --platform
+linkedin`, to clear it.
 
 ## Set one profile, or one profile on one platform
 
@@ -110,12 +112,15 @@ will use, and you change them in Posture.
 Under the grid, **The limits Blowhorn keeps** starts from the preset: change
 the pace and daily caps per platform in **by platform** (pick a platform by its
 logo, then slide each cap), and the other limits below it, including typing and
-pointer timing. Each change saves as you make it. The header reads "Custom, based on Weapons tight, 3 dials changed" once
+pointer timing. Each change saves as you make it.
+
+The header reads "Custom, based on Weapons tight, 3 dials changed" once
 dials move, and **reset to preset** puts every dial back. No dial may exceed a
 built-in ceiling: your own cap can only lower a ceiling, never raise it.
 **Require approval before publishing**, under when and who says yes, is a Team
 plan feature: it is off, and you cannot turn it on until your plan includes it.
 Hover it, or move focus to it, and choose **See plans** to compare plans.
+
 Two dials carry a driver note: pauses and mistakes run on the Playwright
 driver only. The extension driver, which types through the Blowhorn
 extension in Google Chrome, sends one key per message and runs no
@@ -230,16 +235,17 @@ A new profile or a new Mac runs under Safety on for scheduled jobs until it
 has history - 14 days, whatever preset you picked. Its caps ramp over
 those 14 days, from about a quarter of Safety on's caps on day one
 (about 1 LinkedIn post a day) to Safety on's full caps by day 14, and
-only then does your chosen preset take over. You can still choose a preset
-while a profile warms up: on the Posture screen its cells keep reading
-**Warming**, and the line under each chip names the preset you chose
-("then Weapons free"), which takes over when the warm-up ends. The 14 days start at the
-first run that reached the platform: a run that failed before it did
-anything there, such as one stopped because Chrome was missing, does not
-start them. A profile idle longer
-than the 15-day ledger window warms up again. A run you start yourself
-is not held by the warmup, only warned about, and it follows your
-chosen preset's caps, quiet hours and outreach.
+only then does your chosen preset take over.
+
+You can still choose a preset while a profile warms up: on the Posture screen
+its cells keep reading **Warming**, and the line under each chip names the
+preset you chose ("then Weapons free"), which takes over when the warm-up
+ends. The 14 days start at the first run that reached the platform: a run
+that failed before it did anything there, such as one stopped because Chrome
+was missing, does not start them. A profile idle longer than the 15-day
+ledger window warms up again. A run you start yourself is not held by the
+warmup, only warned about, and it follows your chosen preset's caps, quiet
+hours and outreach.
 
 ## If you are still unsure
 
@@ -260,6 +266,7 @@ the same profile and platform runs under Weapons tight: open the
 activity, open its **Rules** row and set **rules of engagement** (inherit
 means the activity's own choice is blank, exactly as before); it saves as
 you choose.
+
 From the terminal the same value is `risk_profile=cautious` in the
 activity's params. The Rules row then says the activity's own preset, and its
 troubleshooting facts (under the Log row) say the preset and where it came from (`Safety on · this activity`, or `Safety on ·
@@ -282,7 +289,7 @@ Where a platform publishes its own limit for an account, nothing in
 Blowhorn goes past it: not an activity's own choice, not Weapons free, not
 your own dials, not a setting in `.blowhorn.yaml` or the environment, not
 `--ignore-risk` and not **do it now**. Blowhorn cuts any cap that would go
-past one down to it, and says so: the run prints which setting asked for
+past one down to it, and says so. The run prints which setting asked for
 more and the platform's page it read the limit from, and the routine editor
 says `this routine stops at …` under **rules of engagement** when the preset
 you pick would go past it. When the limit is already reached for the day,

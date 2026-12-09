@@ -137,20 +137,43 @@ platform the activity is addressed to:
   landed or that it did not.
 - **Reception** (measured): the activity's own impressions, clicks, likes,
   comments, reposts and rates with the date they were read, compared with the
-  median of the page's other activities. LinkedIn page activities only today;
-  anywhere else it says reception isn't collected, never zero. A delivered
-  LinkedIn activity that no export reading matches yet says the same, with
-  the reason that no figures match it.
+  median of the page's other activities, and every daily reading of them
+  stored so far (`readings` in `--json`, oldest first), so you can see how the
+  figures grew. LinkedIn page activities only today; anywhere else it says
+  reception isn't collected, never zero. A delivered LinkedIn activity that no
+  export reading matches yet says the same, with the reason that no figures
+  match it.
 - **Follower change** (derived): followers at the reading before the activity
   and the first reading a week after it. It is a correlation, not a cause.
 
-In the app, the same result is on the activity itself: open it under
-**Activity › Upcoming** and its editor shows a **result** section - delivery
-per profile and platform, reception labelled measured, and the follower
-change labelled derived - read when you open the activity, and again when
-you press its refresh. Under **Activity › History**, picking one of the
-activity's runs shows the same result in place above its log, read when
-you pick it.
+In the app, the same result is on the activity itself. Under **Activity**,
+the **Sent** filter shows each LinkedIn page post's latest impressions on its
+row (a repost's row stays blank: those figures belong to the post it
+reposted, and its Preview reads "Repost of <name>'s post", or just "Repost"
+when the post's author is unknown). Open a sent post and its **Result** row leads with that figure;
+click it to open the result in place, and **Back** to return to the post:
+
+- Who posted it and when, then a chart of its impressions by the day they
+  were read, with one plain sentence about how they grew. The **?** beside the
+  chart's title says when and where the figures were read.
+- **Figures** opens a panel where you can draw the chart as **Line** or
+  **Area** and pick up to 3 of the figures that were reported (impressions,
+  likes, comments, reposts, clicks). With two or three, each is drawn as a
+  share of its own total, so the chart compares when each arrived, and the
+  legend carries the totals. Your choice lasts while the result is open; it
+  opens on impressions again next time.
+- An engagement order (a repost) shows the figures of the post it reposted;
+  the dialog's title names whose post it was, so the **Result** row reads just
+  the figure. An activity whose figures are not collected (a reply, or any
+  platform but LinkedIn pages for now) says so in one line, with the reason
+  behind its **?**. A LinkedIn post with no reading yet says the figures
+  arrive once analytics runs.
+- The follower change shows once it exists, a week after it went out.
+- **Export**, beside **Figures**, saves the chart as you see it. See
+  [Export a chart](#export-a-chart).
+
+Under **Activity › History**, picking one of the activity's runs shows its
+result in place above its log, read when you pick it.
 
 A computer that is not connected to a store yet says so in one sentence and
 exits 3.
@@ -167,6 +190,38 @@ order given, from one set of reads of your account rather than one per
 activity. A number your queue no longer has is listed as not found instead of
 failing the rest. This is what the app's New order **Debrief** shows in
 Performance for the posts an order just wrote.
+
+## Export a chart
+
+Every chart in the app can be saved as a picture or as its data: an
+activity's result trend, and on **Performance** the followers line, new
+versus unfollowed (or the net change), activity by platform, activity per
+profile and the follower health table.
+
+1. Click **Export** at the right of the chart's title.
+2. Choose **Download PNG** or **Download CSV**, then where to save it.
+
+The PNG is the chart as it is shown: the figures you picked, Line or Area,
+its axes and legend, in your light or dark theme, at twice the screen's pixel
+density. **Export**, **Figures** and the help **?** are left out.
+
+The CSV is the data behind the chart, one row per reading, oldest first, in
+UTF-8 with commas. Its first column is the period: `date` (yyyy-mm-dd) for a
+daily chart, `month` (yyyy-mm) for the monthly bars, then `platform` or
+`profile` for the activity charts. Then one column per figure with its raw
+total. A trend with two or three figures adds one `{figure}_share_pct` column
+each, the share of that figure's own total, as the chart draws it (a day above
+the latest reading is over 100). A day with
+no reading is an empty cell, never 0. The health table exports every row's
+monthly followers in one file, one row per profile or page and month.
+
+Files are named `blowhorn-{activity}-{figures or chart}-{date}`, where the
+date is the day you export, and the activity part keeps its first 5 words, at most 40 characters:
+
+```text
+blowhorn-spring-workshop-post-impressions-likes-reposts-2026-12-08.csv
+blowhorn-performance-followers-2026-12-08.png
+```
 
 ## Import content exports
 
@@ -194,20 +249,21 @@ cannot take the readings during a collection, the collection says so in one
 line with the reason; some readings may have landed, and the backfill run
 later stores the rest without doubling any.
 
-Three rules govern those daily figures. A day's organic and total new
-followers, and its organic and total reactions, comments, reposts and
-engagement rate, can be negative: LinkedIn subtracts an unfollow, a
-withdrawn reaction, a deleted comment or an undone repost on the day it
-happens, and Blowhorn stores each figure as LinkedIn reports it, never
-rounded up to zero or dropped. Every other figure (impressions, unique
-impressions, clicks, the sponsored and auto-invited figures, and the
-follower breakdowns) only ever counts up, so a negative one is refused.
-A blank cell in a later export leaves the stored figure
-alone -- an export that did not report a figure did not report a zero,
-and did not report that the figure became unknown -- while a blank on a
-day no export has reported reads back as no figure. And two rows for one
-day in one batch combine their figures rather than the last row winning
-outright.
+Three rules govern those daily figures.
+
+- A day's organic and total new followers, and its organic and total reactions,
+  comments, reposts and engagement rate, can be negative. LinkedIn subtracts an
+  unfollow, a withdrawn reaction, a deleted comment or an undone repost on the
+  day it happens, and Blowhorn stores each figure as LinkedIn reports it, never
+  rounded up to zero or dropped. Every other figure (impressions, unique
+  impressions, clicks, the sponsored and auto-invited figures, and the follower
+  breakdowns) only ever counts up, so a negative one is refused.
+- A blank cell in a later export leaves the stored figure
+  alone -- an export that did not report a figure did not report a zero,
+  and did not report that the figure became unknown -- while a blank on a
+  day no export has reported reads back as no figure.
+- Two rows for one day in one batch combine their figures rather than the last
+  row winning outright.
 
 ## Read the HTML report
 

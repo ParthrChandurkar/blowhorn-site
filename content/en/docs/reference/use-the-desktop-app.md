@@ -195,6 +195,9 @@ one-line summary, and you can press it to change it.
    LinkedIn, **Follow accounts** on X, or **Collect analytics** on YouTube.
 2. **From the desk of.** Pick one or more profiles. Each profile sends its own
    copy to each platform, so two platforms from two profiles makes four posts.
+   The order starts on your own profile if it has a connected account, otherwise
+   on the first profile that has one, and you can switch it before you pick a
+   platform.
 3. **The message.** Type the post, with a character count. Type `@` to tag
    someone. **Who's who** then asks you to confirm each tag's handle on each
    platform. LinkedIn can't carry tags yet, and YouTube takes none, so tags go
@@ -266,13 +269,16 @@ open it. It has three tabs:
 - **Accounts:** each connected account. One that needs you reads **Reconnect**.
 - **Browser:** the Google Chrome profiles on this computer. Turn each one on or
   off for Blowhorn, sign in to accounts, and set up YouTube.
+
   On the Browser tab, a Bluesky switch says what turning it on allows: Blowhorn
   can post, reply, follow and send direct messages as that account. If you are
   signed in to bsky.app in that Chrome profile with the account's own
   password, the switch makes the app password for you: the row reads "Making
   an app password with Bluesky...", then shows the account signed in, and you
   paste nothing. If Blowhorn can't do that, the switch goes back off and the
-  row says why in one line. Any other case opens the app password panel, which
+  row says why in one line.
+
+  Any other case opens the app password panel, which
   starts with one line for its case: not signed in to bsky.app, signed in with
   an app password, a sign-in that needs bsky.app opened once, or signed in as a
   different account than the profile's. In setup and in Profiles, an app password
@@ -309,7 +315,9 @@ Home has two tabs:
 
 **Performance** shows followers, growth and activity for each profile. It has
 three tabs: **Activity**, **History** and **Report**. It refreshes every 60
-seconds, and **Collect now** gathers fresh numbers. See
+seconds, and **Collect now** gathers fresh numbers. Every chart card has
+**Export** at the right of its title, which saves the chart as a PNG or its
+data as a CSV. See
 [Collect and read your analytics](/docs/how-to/measure/analytics/).
 
 ## This computer

@@ -31,8 +31,10 @@ Requires 64-bit Windows 10 or 11 and Google Chrome 142 or newer.
    administrator password. Windows SmartScreen shows "Windows protected
    your PC", because the preview is signed with our own preview certificate
    (`CN=Blowhorn Preview`), not yet with a publisher certificate. Choose
-   **More info**, then **Run anyway**.
-4. Open **Blowhorn** from the Start menu.
+   **More info**: it shows "Publisher: Unknown publisher" for the preview,
+   which is expected. Then choose **Run anyway**.
+4. The installer opens Blowhorn when it finishes. Later, open **Blowhorn**
+   from the Start menu.
 
 The app is installed in `%LOCALAPPDATA%\Programs\blowhorn-desktop` (for
 example `C:\Users\me\AppData\Local\Programs\blowhorn-desktop`).
@@ -105,16 +107,21 @@ is the one the command and the service read, and the other way round.
   `blowhorn chrome unmap`. These are tested on a throwaway Chrome, not yet on
   your own signed-in Chrome.
 - More of what the app's screens read and write, which earlier previews
-  refused with "not available on Windows yet": the suggested Chrome
-  connections (`blowhorn chrome suggest`), the extension mode
-  (`blowhorn chrome extension-mode`), the Chrome profiles you mark as not in use
-  (`blowhorn chrome remember`), what a dropped link is
-  (`blowhorn classify-url`), your Google Drive connections
-  (`blowhorn storage`), the Profiles screen's read (`blowhorn profile status`,
-  without `--check-sessions`), checking a Bluesky app password or GitHub token
-  (`blowhorn profile verify`), the starter schedule
-  (`blowhorn schedule bootstrap`), and the saved support packages and failure
-  reports (`blowhorn diagnostics opened`, `reports`, `report` and `spool`).
+  refused with "not available on Windows yet":
+
+  - the suggested Chrome connections (`blowhorn chrome suggest`)
+  - the extension mode (`blowhorn chrome extension-mode`)
+  - the Chrome profiles you mark as not in use (`blowhorn chrome remember`)
+  - what a dropped link is (`blowhorn classify-url`)
+  - your Google Drive connections (`blowhorn storage`)
+  - the Profiles screen's read (`blowhorn profile status`, without
+    `--check-sessions`)
+  - checking a Bluesky app password or GitHub token
+    (`blowhorn profile verify`)
+  - the starter schedule (`blowhorn schedule bootstrap`)
+  - the saved support packages and failure reports
+    (`blowhorn diagnostics opened`, `reports`, `report` and `spool`)
+
   These were tried on one Windows 11 computer before sign-in; the ones that
   read your account are not yet tried against a real account on Windows.
 - Making a support package with `blowhorn diagnostics bundle`, to keep when you
@@ -149,17 +156,21 @@ is the one the command and the service read, and the other way round.
   acting on a page have not been tried on Windows yet. The app cannot yet tell
   whether the extension is connected (`blowhorn chrome extension-status` is
   not available on Windows yet), so setup does not show it.
-- From the app on Windows, these are not available yet: the first-run setup
-  step (`blowhorn setup`), finding the accounts signed in to your Chrome
-  profiles and confirming them (`blowhorn chrome discover` and
-  `chrome confirm`), installing the extension in every Chrome profile and
-  turning it on in one (`chrome extension-install --all-profiles`,
-  `chrome extension-enable`), opening a profile's Chrome window
-  (`chrome open-profile`, `chrome create-profile`), the front tab
-  (`chrome active-tab`), stopping every computer (`blowhorn stop --all`),
-  checking sign-ins (`blowhorn profile status --check-sessions`), signing in
-  to a platform (`blowhorn profile auth`), collecting analytics, and a dry run
-  of a post (`blowhorn post --dry-run`).
+- From the app on Windows, these are not available yet:
+
+  - the first-run setup step (`blowhorn setup`)
+  - finding the accounts signed in to your Chrome profiles and confirming
+    them (`blowhorn chrome discover` and `chrome confirm`)
+  - installing the extension in every Chrome profile and turning it on in
+    one (`chrome extension-install --all-profiles`, `chrome extension-enable`)
+  - opening a profile's Chrome window (`chrome open-profile`,
+    `chrome create-profile`)
+  - the front tab (`chrome active-tab`)
+  - stopping every computer (`blowhorn stop --all`)
+  - checking sign-ins (`blowhorn profile status --check-sessions`)
+  - signing in to a platform (`blowhorn profile auth`)
+  - collecting analytics
+  - a dry run of a post (`blowhorn post --dry-run`)
 - The tray icon, notifications and every screen after sign-in: nobody has yet
   checked them on a real Windows computer. Tell us what you see.
 - `blowhorn` as a command on your `PATH`: the installer adds nothing to it
@@ -244,9 +255,14 @@ back on. `blowhorn service uninstall` removes the task altogether.
 
 ## Update and remove
 
-To update, download the newer installer from the
-[download page](https://blowhorn.ai/download/) and run it over the old one;
-your data stays in your Blowhorn account. The app keeps its own settings on
+To update, quit Blowhorn from its tray icon, download the newer installer
+from the [download page](https://blowhorn.ai/download/) and run it over the
+old one; your data stays in your Blowhorn account. If Blowhorn is still open,
+the installer waits at "Installing, please wait..." and opens a second,
+small dialog, "Blowhorn is running. Click OK to close it. If it doesn't close,
+try closing it manually.", that can sit
+behind the progress window. Choose **OK** and the install carries on. The
+installer reopens Blowhorn when it is done. The app keeps its own settings on
 this computer in `%APPDATA%\Blowhorn` (for example
 `C:\Users\me\AppData\Roaming\Blowhorn`). Earlier previews kept them in
 `%APPDATA%\Blowhorn Dev`: the first time a newer preview opens, it copies them

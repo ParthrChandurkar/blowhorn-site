@@ -191,7 +191,7 @@ What each public command needs, and which engine answers it:
 | `diagnostics bundle-preview` | - | - | - | - | - | - | rust | yes | ro | - | yes |
 | `diagnostics case-prepare` | - | - | - | - | yes | - | rust | yes | write | - | yes |
 | `diagnostics case-send` | - | - | - | - | yes | - | rust | yes | write | - | yes |
-| `find` | - | - | - | yes | yes | yes | rust | no | write | - | - |
+| `find` | - | - | - | yes | yes | yes | rust | no | write | - | yes |
 | `follow` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust, part | no | write | yes | - |
 | `github squatters` | - | - | - | - | yes | yes | rust | no | destructive | - | - |
 | `invite` | >=142, branded | >=1.23.1 | yes | yes | yes | - | rust, part | no | write | yes | yes |
@@ -232,7 +232,7 @@ What each public command needs, and which engine answers it:
 | `schedule validate` | - | - | yes | yes | yes | - | rust | yes | ro | - | yes |
 | `schedule why` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |
 | `service adopt` | - | - | yes | yes | yes | - | rust | no | hidden | - | yes |
-| `service cancel` | - | - | yes | yes | yes | - | rust | no | destructive | - | yes |
+| `service cancel` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
 | `service install` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
 | `service restart` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
 | `service run` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
@@ -249,9 +249,9 @@ What each public command needs, and which engine answers it:
 | `slack react` | - | - | - | yes | yes | yes | rust | no | write | - | yes |
 | `slack send` | - | - | - | yes | yes | yes | rust | no | write | - | yes |
 | `slack whoami` | - | - | - | yes | yes | yes | rust | no | ro | - | yes |
-| `source` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust, part | no | destructive | - | - |
+| `source` | >=142, branded | >=1.23.1 | yes | yes | yes | yes | rust | no | destructive | - | - |
 | `star` | - | - | - | yes | yes | yes | rust | no | write | - | - |
-| `stop` | - | - | yes | yes | yes | - | rust | no | destructive | - | yes |
+| `stop` | - | - | yes | yes | yes | - | rust | yes | destructive | - | yes |
 | `storage connect` | - | - | - | yes | yes | - | rust | yes | write | - | yes |
 | `storage disconnect` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
 | `storage list` | - | - | - | yes | yes | - | rust | yes | ro | - | yes |

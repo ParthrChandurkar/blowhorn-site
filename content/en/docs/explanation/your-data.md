@@ -10,43 +10,48 @@ Nothing here is a step; for the sharing behind it see
 [How Blowhorn works](/docs/explanation/how-it-works/).
 
 On your computer: the app with the engine it carries, the engine's folder
-(`~/Library/Application Support/Blowhorn/home`, or a contributor's checkout),
-and your browser sessions.
-Browser sessions, meaning the cookies your browser keeps for LinkedIn, X,
-Reddit and Hacker News, live in your Chrome profiles, where you made
-them; Blowhorn reads them there and copies none of them elsewhere, with
-one exception: a Slack workspace session you capture is kept in your account, below.
+(`~/Library/Application Support/Blowhorn/home`, or a contributor's checkout), and your
+browser sessions. Browser sessions, meaning the cookies your browser keeps for
+LinkedIn, X, Reddit and Hacker News, live in your Chrome profiles, where you made them.
+Blowhorn reads them there and copies none of them elsewhere, with one exception: a
+Slack workspace session you capture is kept in your account, below.
+
 bsky.app keeps its sign-in in Chrome's storage instead of a cookie. When
 Blowhorn looks for your accounts in a Chrome profile, it reads that one
 stored sign-in in memory and keeps only who is signed in, whether the
 sign-in is good, when it ends, and whether it was made with your own
 password or an app password. The sign-in's tokens are never written,
-logged, shown, or sent to your account. Every
-password, token and app password a run signs in with is a credential in
-your account, never a file on your computer. Every action
-Blowhorn takes runs on one of your computers; Blowhorn never signs in or
-acts for you from a server. The daily
-logs, the run ledger copy, and the scheduler heartbeat live under the
-log directory. The sign-in to your account lives in your keychain, or in a 0600
-`cloud-token` file beside `cloud.yaml` outside the engine's folder. A plan attestation, once fetched, is kept in your keychain
-for the offline grace.
+logged, shown, or sent to your account.
+
+Every password, token and app password a run signs in with is a credential in your
+account, never a file on your computer. Every action Blowhorn takes runs on one of your
+computers; Blowhorn never signs in or acts for you from a server.
+
+The daily logs, the run ledger copy, and the scheduler heartbeat live under the log
+directory. The sign-in to your account lives in your keychain, or in a 0600
+`cloud-token` file beside `cloud.yaml` outside the engine's folder. A plan attestation,
+once fetched, is kept in your keychain for the offline grace.
 
 In your account: the content activities, the schedule, the
 profiles, the ledgers, the run history, and the analytics. Keeping them
 in one account is what lets you install Blowhorn on any number of computers,
-your own or your teammates', and run them as one: every computer works from
+your own or your teammates', and run them as one. Every computer works from
 the same queue, and the computers coordinate through it, so the same post
-isn't sent from two of them, and your analytics cover every computer. Your account holds platform credentials too: GitHub tokens, Hacker News
+isn't sent from two of them, and your analytics cover every computer.
+
+Your account holds platform credentials too: GitHub tokens, Hacker News
 passwords, and Slack tokens and captured sessions. For profiles set up
 before October 2026, it also holds the LinkedIn, X, Reddit and Bluesky
-passwords copied in when those profiles moved to your account. A Bluesky app password
-that Blowhorn makes for you can read and send direct messages as well as post; it is kept
-only in the profile's Bluesky credential, and turning Bluesky off does not delete it on
-Bluesky (delete it in bsky.app, Settings, Privacy and security, App passwords). To make it,
-Blowhorn reads your bsky.app sign-in in memory for a moment and never keeps it. It records
-which Google Chrome profile each Blowhorn profile uses on each computer: the computer's
-name, the Chrome profile's folder and display name, and the Google
-account signed in to that Chrome profile. A computer that isn't signed in to your account runs nothing.
+passwords copied in when those profiles moved to your account.
+
+A Bluesky app password that Blowhorn makes for you can read and send direct messages as
+well as post; it is kept only in the profile's Bluesky credential, and turning Bluesky
+off does not delete it on Bluesky (delete it in bsky.app, Settings, Privacy and
+security, App passwords). To make it, Blowhorn reads your bsky.app sign-in in memory
+for a moment and never keeps it. It records which Google Chrome profile each Blowhorn
+profile uses on each computer: the computer's name, the Chrome profile's folder and
+display name, and the Google account signed in to that Chrome profile. A computer that
+isn't signed in to your account runs nothing.
 
 On the platforms: whatever Blowhorn published, amplified, or followed
 as you, under your name, subject to each destination's own retention.
@@ -60,6 +65,7 @@ through your Chrome profile or a platform's API; your account keeps the
 queue and results in sync and does not act for you from a server. The
 one browser session the app keeps in your account is your Slack workspace
 session, saved as that profile's Slack credential.
+
 Platform credentials such as tokens and passwords are a different
 matter: they live in your account, as the
 [privacy page](https://blowhorn.ai/legal/privacy/) describes. What a run records, such as a new post's link and its
@@ -83,17 +89,21 @@ only, and `blowhorn diagnostics show` prints exactly what would be
 sent. A sent report is anonymous: it carries no account name, no
 email, and no post text.
 
-A report carries exactly these fields: a report id, when the failure
-happened and when it was first seen that day, how many times it
-happened that day, the app (its kind, version, build and channel),
-your operating system (name, version and architecture), the failure
-(its surface, its cause name, its code, a redacted one-sentence
-message, and how many scheduler ticks it skipped), the schema
-contract versions this build speaks, and - only while you are signed
-in - the installation id for your account. It never carries a config
-file, a log, browser data, a platform account name, a profile name, a
-path, a token, or an email. Host names in the message are reduced to
-"cloud" or "custom" before anything is queued.
+A report carries exactly these fields:
+
+- a report id
+- when the failure happened and when it was first seen that day
+- how many times it happened that day
+- the app (its kind, version, build and channel)
+- your operating system (name, version and architecture)
+- the failure (its surface, its cause name, its code, a redacted
+  one-sentence message, and how many scheduler ticks it skipped)
+- the schema contract versions this build speaks
+- only while you are signed in, the installation id for your account
+
+It never carries a config file, a log, browser data, a platform account name, a profile
+name, a path, a token, or an email. Host names in the message are reduced to "cloud" or
+"custom" before anything is queued.
 
 Cloud keeps a sent report for 90 days, then deletes it. A report you
 queue is cleared from your computer once Cloud accepts it; one Cloud
@@ -104,6 +114,7 @@ You can turn reports off: Posture has a "Send failure reports" switch
 in the "Where your sign-ins live" card,
 and `blowhorn config set defaults.diagnostics.enabled false` does the
 same from the command line. Off means nothing is queued or sent.
+
 The contact support dialog, at a failure line, sends a separate
 message only when you submit it: a category, your message, and your
 email only if you typed one in, plus the report id only if you left

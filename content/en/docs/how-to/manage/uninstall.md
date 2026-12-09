@@ -81,11 +81,12 @@ the command exits 1. A real run that cannot read the sign-in in the Keychain
 exits 1 as well, and leaves that item in place.
 
 When the Keychain is turned off for Blowhorn (`BLOWHORN_KEYCHAIN=0`), the two
-Keychain items are *skipped*, not failed: the run exits 0 if everything else
-succeeded, and each skipped item says that the Keychain was not checked because it
-is turned off, that an item saved before it was turned off may remain, and the
-command that removes it (`security delete-generic-password -s ai.blowhorn.cloud-token -a default`
-for the sign-in). A real Keychain error is still a failure.
+Keychain items are *skipped*, not failed. The run exits 0 if everything else
+succeeded, and each skipped item says that the Keychain was not checked because
+it is turned off, that an item saved before it was turned off may remain, and the
+command that removes it (`security delete-generic-password -s
+ai.blowhorn.cloud-token -a default` for the sign-in). A real Keychain error is
+still a failure.
 
 The sign-in on this computer is removed on every run, with or without `--purge`:
 the Keychain item, `cloud.yaml`, the `cloud-token` file beside it, and the
@@ -93,13 +94,20 @@ guided setup progress (`onboarding-progress.json`). The next time you open
 Blowhorn it starts as a first run. A signed-in session that actually survived
 is the only case that can pick up a setup you left partway.
 
-Kept at the end, and named: the store connection file an older version
-wrote (`~/.config/blowhorn/store.yaml`; Blowhorn no longer reads it), the rest of the app's state
-under `~/Library/Application Support/Blowhorn` (its preferences, its engine
-record and, for the engine the app carries, that engine's folder `home/`),
-Blowhorn's own Chrome trees and service sockets (`~/.blowhorn`), the per-user Library state, the checkout's
-`data/cache/`, `data/accounts/` and `data/machine/` (which hold each account's runtime state on this computer), and
-the scheduler pause file. A `data/profiles/` folder left by an older version is
+Kept at the end, and named:
+
+- the store connection file an older version
+  wrote (`~/.config/blowhorn/store.yaml`; Blowhorn no longer reads it)
+- the rest of the app's state under `~/Library/Application Support/Blowhorn` (its
+  preferences, its engine record and, for the engine the app carries, that
+  engine's folder `home/`)
+- Blowhorn's own Chrome trees and service sockets (`~/.blowhorn`)
+- the per-user Library state
+- the checkout's `data/cache/`, `data/accounts/` and `data/machine/` (which hold
+  each account's runtime state on this computer)
+- the scheduler pause file
+
+A `data/profiles/` folder left by an older version is
 never named and never touched: your profiles live in your Blowhorn account.
 
 The checkout itself (for example `~/code/blowhorn`, with `tools/uninstall.sh` in it)
@@ -113,12 +121,12 @@ this computer, and no flag removes them.
 
 ## Uninstall from the app
 
-In Settings, on the **Background & updates** page, **uninstall Blowhorn…** opens a confirm dialog and quits the
-app; a helper the app leaves behind then runs the same command above,
-once the app is gone (the command refuses while the app is running, so
-the helper waits for it to quit first). It runs the engine the app
-carries, not the `blowhorn` command on your `PATH`, so it works for an
-install from the disk image even when that command was never set up.
+In Settings, on the **Background & updates** page, **uninstall Blowhorn…** opens
+a confirm dialog and quits the app. A helper the app leaves behind then runs the
+same command above, once the app is gone (the command refuses while the app is
+running, so the helper waits for it to quit first). It runs the engine the app
+carries, not the `blowhorn` command on your `PATH`, so it works for an install
+from the disk image even when that command was never set up.
 
 By default your local data stays, exactly as with the plain command.
 Turn on **also remove the local data** in the dialog for the `--purge`
@@ -222,11 +230,17 @@ the other flags, including `--log-dir`, go to the native command unchanged.
 ## When it refuses
 
 The real run removes nothing while any of these is running, and names it (a
-dry run names them too, above its preview): a scheduler tick, a pass of the background service, a run
-holding the extension bridge, the desktop app (yours, or another macOS
-user's on this Mac: `/Applications/Blowhorn.app` is one app for every user),
-another macOS user's background service (it runs from the same app),
-or run records still waiting in the local spool for your account. Send those records first:
+dry run names them too, above its preview):
+
+- a scheduler tick
+- a pass of the background service
+- a run holding the extension bridge
+- the desktop app (yours, or another macOS
+  user's on this Mac: `/Applications/Blowhorn.app` is one app for every user)
+- another macOS user's background service (it runs from the same app)
+- or run records still waiting in the local spool for your account
+
+Send those records first:
 
 ```bash
 blowhorn store --replay-spool --log-dir <log-dir>

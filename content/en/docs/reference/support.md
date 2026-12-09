@@ -17,10 +17,10 @@ your browser. You can also run the `tells` command from a terminal; see
 
 To report a problem or share feedback, start with the form at
 [blowhorn.ai/support](https://blowhorn.ai/support/). When the team needs
-evidence from your computer, send a reviewed support package instead: the
+evidence from your computer, send a reviewed support package instead. The
 desktop app's Debug area has a Support card that walks you through
 building, reviewing and sending one (see [Use the desktop
-app](/docs/reference/use-the-desktop-app/#debug-area-and-support)), and `blowhorn
+app](/docs/reference/use-the-desktop-app/#debug-area-and-support)). `blowhorn
 diagnostics bundle` with `case-prepare` and `case-send` does the same from a
 terminal in the macOS app's bundled command. The **Contact support** buttons
 the app shows when something fails open that same card. Either way you review

@@ -25,18 +25,24 @@ fresh one.
 
 AI apps can't approve posts, their own or anyone's. A decision needs a
 person's own sign-in and the **Decide Content Item Approvals** permission in
-your organization.
+your organization. An AI app connected over MCP can see what waits, with the
+`listRequests` and `getRequest` tools and the `approvals:read` scope, so it can
+tell you a post is held; it has no tool that decides one.
 
 ## In the desktop app
 
 1. When posts are held, Home shows **Review N held posts** under **Needs
    you**, and the rail marks Home with a dot.
-2. Choose **Review held posts**. The list shows, for each post, who wrote it
+2. Choose **Review N held posts** (N is how many wait; **Review 1 held
+   post** for one). It opens **Held
+   for approval**. The list shows, for each post, who wrote it
    and whether an AI app did (with the app's client ID), when, the platform
    and profile it posts as, and what it says. A post that is not marked
    ready says so before you decide.
 3. Choose **Approve** or **Deny**. A note at the bottom right of the window
-   says what happened. After approving a draft, open it in **Activity** and
+   says what happened, and the next post's button takes the focus. When
+   nothing is left, the list says **Nothing is held for approval** and the
+   **Needs you** row and the dot go away. After approving a draft, open it in **Activity** and
    choose **Approve** in its footer: that marks it ready, so it can post.
 
 The list reads your account again each time you come back to the Blowhorn

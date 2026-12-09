@@ -38,9 +38,13 @@ back to Blowhorn and the command:
    opens [Blowhorn](https://cloud.blowhorn.ai) in your browser to start
    using the Blowhorn beta. There is no form to fill in.
 
-If no answer comes back within five minutes, the command stops; run it
-again. A sign-up waits ten minutes instead, because email verification
-comes first: if that wait runs out, verify your email, then sign in with
+If the page shows an error instead, such as a notice to update Blowhorn, follow it
+and run `blowhorn auth login` again. The command stops waiting after ten minutes
+and says so.
+
+If the wait runs out, the command stops; run it again. The wait is ten
+minutes because a new account verifies its email first: if it runs out,
+verify your email, then sign in with
 `blowhorn auth login`. Your account is kept, so do not create it again.
 If your browser shows an update page, update Blowhorn. If it shows
 a Blowhorn error page instead of coming back, Blowhorn refused the

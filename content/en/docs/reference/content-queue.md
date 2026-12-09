@@ -124,7 +124,9 @@ record is the same either way. The record names the approver's signed-in
 identity from the cloud session cache when there is one, else the local
 user name, with the time. The desktop app shows an email there as the
 display name of the profile whose person has that email, and shows no name
-when no profile matches; the stored record is unchanged. The record is a record, not a claim: no payload
+when no profile matches; the stored record is unchanged.
+
+The record is a record, not a claim: no payload
 can set it, editing an approved activity keeps it, un-approving an
 activity clears it, and approving an already-approved or missing activity
 is refused. An agent-signalled caller is refused by the command itself,
@@ -140,7 +142,7 @@ An activity is posted only when both of these say yes:
    approval when it was written under a policy that requires approval -
    for example, an AI app's write when your plan includes approval before
    publishing. Until someone with the right to decide approves it (in the
-   desktop app's **Review held posts**, or with `blowhorn approvals
+   desktop app's **Held for approval** list, or with `blowhorn approvals
    approve`; see [Approve posts an AI app wrote](/docs/how-to/publish/approve-ai-app-posts/)),
    a marked-ready activity reads as `held` and no run picks it up.
    Approving lifts the hold only: a draft stays a draft. An

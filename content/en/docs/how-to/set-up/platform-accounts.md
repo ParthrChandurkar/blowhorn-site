@@ -5,11 +5,15 @@ weight: 65
 ---
 
 
-One section per platform. LinkedIn, X, and Reddit sign in by hand in your
-Google Chrome; Bluesky takes a handle and an app password; GitHub takes a token;
-Hacker News takes a username and password, or a confirmed Chrome session;
-Slack takes a captured session; YouTube takes a Chrome sign-in, the
-channel's address and, for analytics and the Data API, your own OAuth consent.
+One section per platform.
+
+- LinkedIn, X, and Reddit sign in by hand in your Google Chrome.
+- Bluesky takes a handle and an app password.
+- GitHub takes a token.
+- Hacker News takes a username and password, or a confirmed Chrome session.
+- Slack takes a captured session.
+- YouTube takes a Chrome sign-in, the channel's address and, for analytics
+  and the Data API, your own OAuth consent.
 
 Do the mapping first
 ([Map Blowhorn profiles to Chrome profiles](/docs/how-to/set-up/map-chrome-profiles/)):
@@ -31,7 +35,7 @@ the account is the `id`.
 When nobody is signed in on LinkedIn, X, Reddit or Hacker News, Blowhorn
 signs in first, the way that platform's activities always have (with the
 login the profile stores, or by waiting for you when the run is not
-headless), and then makes the same check on whoever is signed in. It never
+headless). Then it makes the same check on whoever is signed in. It never
 acts before that check passes.
 
 It also stops when it cannot tell who is signed in (the sign-in did not
@@ -68,7 +72,9 @@ tab. Pick the Google Chrome profile on the left and find LinkedIn on the right. 
 **Set up**: it says which Chrome profile to use ("Open the Work Chrome profile and
 sign in to LinkedIn there"). Choose **Open in Chrome** to open that Chrome profile on
 LinkedIn's sign-in page, sign in there, then choose **Discover** at the top of the
-list. Once Blowhorn sees the sign-in, it records it as the profile's account in your
+list.
+
+Once Blowhorn sees the sign-in, it records it as the profile's account in your
 Blowhorn account, and the row says it found you signed in. Home's **Connect an account**
 button opens the same steps for your own profile. The set-up steps hold only that
 guidance and **Open in Chrome**: they have no fields to fill in and never ask for a
@@ -76,10 +82,15 @@ password. An account Blowhorn should sign in to for you with a stored
 username and password is set up from Terminal only (below).
 
 **Discover** reads **Checking…** while Blowhorn reads your Chrome
-profiles, then says what it found: the platforms it found in each Chrome
-profile, which are new since your last check and which are no longer
-signed in (Blowhorn then marks that account disconnected), **Nothing new
-found**, or why it couldn't read Chrome. Setup's Confirm troops step and the **Browser** tab of any profile answer the
+profiles, then says what it found:
+
+- the platforms it found in each Chrome
+  profile, which are new since your last check and which are no longer
+  signed in (Blowhorn then marks that account disconnected)
+- **Nothing new found**
+- or why it couldn't read Chrome
+
+Setup's Confirm troops step and the **Browser** tab of any profile answer the
 same way. Chrome saves a new sign-in to disk
 about 30 seconds after you sign in, so if you signed in a moment ago and
 see **Nothing new found**, wait a little and check again.
@@ -110,16 +121,18 @@ CAPTCHA or second-factor challenge always hands back to you: unattended
 runs never wait for a person.
 
 LinkedIn, X, Reddit and Hacker News can also work from a **confirmed
-Chrome session** instead of a stored password or typed username: when
+Chrome session** instead of a stored password or typed username. When
 setup's Confirm step found you signed in to one of them in a Chrome
 profile and you confirmed it, the profile holds a session key naming that
 Chrome profile (`LI_CHROME_SESSION`, `X_CHROME_SESSION`,
 `RDDT_CHROME_SESSION`, `HN_CHROME_SESSION`), and runs use the session in
-the mapped Chrome profile. Setup does not ask for your username: the
-session is the account, and a background session check reads the account
-name off the signed-in page and records it when the profile has none yet.
-If that session signs out, sign in again in Chrome; there is no password
-for Blowhorn to fall back to unless you store one too.
+the mapped Chrome profile.
+
+Setup does not ask for your username: the session is the account, and a
+background session check reads the account name off the signed-in page and
+records it when the profile has none yet. If that session signs out, sign in
+again in Chrome; there is no password for Blowhorn to fall back to unless you
+store one too.
 
 ### Record your LinkedIn page
 
@@ -324,7 +337,9 @@ OAuth client: Blowhorn ships none.
    `YT_OAUTH_SCOPES` in the profile's YouTube credential, with the client
    from step 3 when it came from the environment. If you refuse, close the
    page or let the five minutes pass, nothing is stored; run the command
-   again. If your Blowhorn account does not accept YouTube connections yet,
+   again.
+
+   If your Blowhorn account does not accept YouTube connections yet,
    the summary says so and nothing is stored, and running the command again
    does not help until it does. In the rare case Blowhorn also cannot remove
    the credential it saved for that account, the summary names that

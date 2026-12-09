@@ -36,14 +36,19 @@ would be inventing numbers the platform never showed.
 
 An activity's result keeps the same line. Its delivery is measured: the
 recorded promotion stamp and link, and the run that ended just after the
-stamp, which names the computer and Chrome profile. Its reception is
-measured too, read from the "All posts" sheet of the page's content export
-and dated by that export. A post the export lists but no content activity links
-to is kept and marked unmatched rather than dropped. The comparison to the
-page median and the follower change around the activity are derived, and
-labelled so: the follower change is the readings before and a week after,
-which shows correlation, not cause. Where nothing was collected, the result
-says so and why, instead of showing a zero.
+stamp, which names the computer and Chrome profile.
+
+Its reception is measured too, read from the "All posts" sheet of the
+page's content export and dated by that export. Each export adds a reading
+rather than replacing the last, so an activity's figures are a daily series:
+the latest is its current figures, and the series is what its trend chart in
+the app draws. A day with no export has no reading, never a zero one, and no
+figure is collected just to draw the chart. A post the export lists but no
+content activity links to is kept and marked unmatched rather than dropped.
+The comparison to the page median and the follower change around the activity
+are derived, and labelled so: the follower change is the readings before and
+a week after, which shows correlation, not cause. Where nothing was
+collected, the result says so and why, instead of showing a zero.
 
 ## Related
 

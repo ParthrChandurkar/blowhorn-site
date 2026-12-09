@@ -14,7 +14,7 @@ bookmarklet. `blowhorn post` publishes from these activities and nothing else.
 
 | Column | What to put there |
 | --- | --- |
-| `Platform` | One `blowhorn post` publishes to: `linkedin`, `x`, `reddit`, `hn`, `slack`, `bluesky`, `github` (`twitter` and `bsky` also work) |
+| `Platform` | One `blowhorn post` publishes to: `linkedin`, `x`, `reddit`, `hn`, `slack`, `bluesky`, `github` (`twitter` and `bsky` also work, in any case; it is kept as the platform's own name, so `X` reads back as `x`) |
 | `Profile` | Who posts it, or `all`. Never blank: a blank profile is refused rather than read as `all` |
 | `Destination` | Where it goes: `r/<sub>` on Reddit, a link URL on Hacker News, the workspace on Slack (the channel goes in `Amplify`) |
 | `Message Text` | The post itself |
