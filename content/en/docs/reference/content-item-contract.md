@@ -32,6 +32,7 @@ A thread is one chain of content items under one root: the root, then its replie
 
 Writing a chain:
 
+- Your Blowhorn account no longer takes the thread links on a write: `threadId`, `replyToId` and `threadIndex` are no longer part of the content item payload, and a write that carries them is refused. A `blowhorn content upsert` that names a chain is refused before anything is sent, with a sentence naming the dropped fields and the flags to leave off. The rules below are what the flags are still checked against first.
 - Upsert accepts a thread identity on create only (`blowhorn content upsert --thread-id <root id> --reply-to-id <parent id> --thread-index <n>`). `threadIndex` is required exactly when `threadId` is given and is at least 1; `replyToId` requires `threadId`.
 - A field named in both spellings (`threadId` and `thread_id`, and the same for the other two) with different values is refused too, so a caller typo cannot silently win; the same value in both spellings is accepted.
 - An update carrying thread fields is refused unless they equal what is already stored.

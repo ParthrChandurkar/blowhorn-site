@@ -44,13 +44,14 @@ profile at once.
 Choose **open in chrome** on a profile's **chrome** heading on **Profiles**
 to open a window in exactly that Chrome profile -- Chrome shows the
 profile's own name and picture in the window, so it cannot be mistaken for
-another one. Sign in to a platform there yourself, then come back. The
-platform **Set up** steps in **Chrome profiles** offer the same button, and
-theirs opens that platform's sign-in page in the profile its mapping
+another one. Sign in to a platform there yourself, then come back.
+
+The platform **Set up** steps in **Chrome profiles** offer the same button,
+and theirs opens that platform's sign-in page in the profile its mapping
 chooses for that platform. So do the **Set up** steps on guided setup's
-**Assign troops** screen, for a Chrome profile that is already mapped; a
-choice you have not confirmed there has no mapping yet, so the button
-answers with that refusal until you confirm. From a terminal:
+**Profiles** step, for a Chrome profile that is already mapped; a
+choice you have not confirmed there has no mapping yet, so the button answers
+with that refusal until you confirm. From a terminal:
 
 ```bash
 blowhorn chrome open-profile ada
@@ -68,35 +69,40 @@ The first-muster setup's **Confirm troops** step does the whole job from what
 Chrome already knows. For each Chrome profile it shows the Google account,
 with the account photo Chrome shows for that profile (or its first letter
 when Chrome shows one of its own pictures), and the platform accounts
-discovery found there, proposes the Blowhorn
+discovery found there. It proposes the Blowhorn
 profile each one becomes, and lets you mark each Chrome profile and each
-account in use or not in use. Confirming the ones in use creates the
-profiles that don't exist yet in your organization, each representing the
-member you pick under **Which person is this?**, or nobody for a brand.
-When the Chrome profile's Google email belongs to exactly one member, that
-member is picked for you; there is no email to type. If Blowhorn
-can't list your organization's members, the card says so and offers only
-**Nobody, a brand** until you choose **Discover**; if it can't list your
-profiles, the step says so above the cards, so check again before you
-create one rather than make a second profile for the same person. An
+account in use or not in use.
+
+Confirming the ones in use creates the profiles that don't exist yet in your
+organization, each representing the member you pick under **Which person is
+this?**, or nobody for a brand. When the Chrome profile's Google email
+belongs to exactly one member, that member is picked for you; there is no
+email to type.
+
+If Blowhorn can't list your organization's members, the card says so and
+offers only **Nobody, a brand** until you choose **Discover**. If it can't
+list your profiles, the step says so above the cards, so check again before
+you create one rather than make a second profile for the same person. An
 existing profile is named by its id. A `chrome confirm` document that still
-carries the old `email` or `subject` keys is refused by name: name the
-person with `userId`. Confirm then stores the credentials in your
-account, records a confirmed Chrome session for LinkedIn and Hacker News
-when you're signed in there, writes the mapping with the same checks as
-`blowhorn chrome map`, and links each account it found to the profile in
-your account, named for its username. A LinkedIn sign-in with no saved
-username is not linked here; the session check can link it later. The profile's
-handles come from those accounts. A Chrome profile you mark not in use is recorded
-that way and unmapped on this computer; the Blowhorn profile and its
-credentials stay, and a run of every profile skips it. A profile you had
-already excluded stays excluded. Marking it in use again removes that skip
-only when this screen added it. An account you mark not in use is recorded
-in `.blowhorn.chrome-not-in-use.json` beside your config, and a run on this
-computer skips that account. Marking that account in use later clears the
-skip for the Blowhorn profile, including a refusal recorded on another
-Chrome profile. The credential stays.
-The next time you open Confirm troops, those activities start unchecked.
+carries the old `email` or `subject` keys is refused by name: name the person
+with `userId`.
+
+Confirm then stores the credentials in your account, records a confirmed
+Chrome session for LinkedIn and Hacker News when you're signed in there,
+writes the mapping with the same checks as `blowhorn chrome map`, and links
+each account it found to the profile in your account, named for its username.
+A LinkedIn sign-in with no saved username is not linked here; the session
+check can link it later. The profile's handles come from those accounts.
+
+A Chrome profile you mark not in use is recorded that way and unmapped on
+this computer; the Blowhorn profile and its credentials stay, and a run of
+every profile skips it. A profile you had already excluded stays excluded.
+Marking it in use again removes that skip only when this screen added it. An
+account you mark not in use is recorded in `.blowhorn.chrome-not-in-use.json`
+beside your config, and a run on this computer skips that account. Marking
+that account in use later clears the skip for the Blowhorn profile, including
+a refusal recorded on another Chrome profile. The credential stays. The next
+time you open Confirm troops, those activities start unchecked.
 
 Bluesky and GitHub start off, because Blowhorn can't post there with a
 saved login alone. Turn one on and its row asks for an app password
@@ -107,6 +113,7 @@ account, choose **Use @handle** to keep the account it signs in as, or
 try another one. Confirm waits until every account you turned on is
 checked; if Bluesky or GitHub can't be reached, choose **Check again**
 later, or turn that account off and add it from Profiles afterwards.
+
 If you are signed in to bsky.app in that Chrome profile with the account's
 own password, turning Bluesky on in Profiles makes the app password for you,
 with no pasting. Any other case opens the panel with one line saying why. In
@@ -115,6 +122,7 @@ access to your direct messages" turned on, even though Bluesky accepts it;
 Bluesky's page calls it that when you add one. An app password you made
 before Blowhorn needed direct messages is often one of these: make a new one
 with the option on and paste that.
+
 **Cancel** closes the row without changing a token or app password already
 saved. In Profiles, the same Check runs before a token or app password is
 saved, and one the profile already has for the same account counts with
@@ -136,7 +144,7 @@ treated as permission to post.
 - Your account is reachable from this computer: `blowhorn store` says so. The
   mapping is kept on this computer for the Blowhorn account you are signed in
   to and the organization you have selected, keyed by this computer's
-  hostname, so it is the same on every terminal and in the desktop app on this
+  hostname. So it is the same on every terminal and in the desktop app on this
   computer, does not follow you to another computer, and is never seen or
   changed by another Blowhorn account signed in here or in your other
   organizations. After `blowhorn auth switch-organization`, map the profiles
@@ -215,11 +223,16 @@ mapped profile ada to chrome profile 'Profile 2' 'Ada' (ada@example.com) on stud
 ```
 
 The command checks three things and refuses with one sentence and exit 1
-when any fails: the Blowhorn profile is in your account's profiles (`all` is
-every profile, not one, so map each profile by name), Chrome has that
-directory, and the directory is not already mapped to another Blowhorn
-profile on this computer. Then it records the display name and signed-in
-account Chrome shows for the directory and prints what it recorded.
+when any fails:
+
+- the Blowhorn profile is in your account's profiles (`all` is
+  every profile, not one, so map each profile by name)
+- Chrome has that directory
+- the directory is not already mapped to another Blowhorn
+  profile on this computer
+
+Then it records the display name and signed-in account Chrome shows for the
+directory and prints what it recorded.
 
 Mapping also pairs the profile. The command opens the Blowhorn extension's
 pairing page in that Chrome profile and prints:

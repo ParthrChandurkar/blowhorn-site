@@ -76,6 +76,7 @@ down to set your own; the thumb stops at the safe limit, and a thumb left at the
 top means no cap of your own, so the ceiling applies. Double-click a slider, or
 choose **Reset to safe limits**, to put it back. A cap saves when you let go of
 the thumb. A cap of your own can only lower the ceiling, never raise it.
+
 YouTube is on that row of logos. Daily Caps offers only its new-activity
 slider. The list under the slider is Blowhorn's own per-activity ceilings,
 read from `platforms capabilities`, and the slider does not change that list.
@@ -85,12 +86,13 @@ pages checked are on the
 [YouTube reference](/docs/reference/platforms/youtube/#per-profile-daily-ceilings).
 
 The same window draws how runs overlap under the rules in force, with one
-sentence that says it in words: Safety on runs one activity at a time across every
-profile, Weapons tight lets different platforms run side by side while profiles
-on one platform take turns, and Weapons free lets different profiles run side by
-side, even on the same platform, while each profile does one thing at a time on
-that platform. A concurrency setting of your own beats the preset in the
-picture, as it does in the engine; see [Concurrency](/docs/reference/configuration/#concurrency).
+sentence that says it in words: Safety on runs one activity at a time across
+every profile, and Weapons tight lets different platforms run side by side
+while profiles on one platform take turns. Weapons free lets different profiles
+run side by side, even on the same platform, while each profile does one thing
+at a time on that platform. A concurrency setting of your own beats the preset
+in the picture, as it does in the engine; see
+[Concurrency](/docs/reference/configuration/#concurrency).
 
 ```bash
 blowhorn config set defaults.caps.x.post_per_day 3

@@ -7,9 +7,10 @@ weight: 225
 Clients connect to the hosted server at `https://mcp.blowhorn.ai`.
 The steps are in [Connect an AI assistant over
 MCP](/docs/how-to/set-up/connect-mcp-client/). That server reads your
-queue, writes content items and media, and can create or change
+queue, profiles, connections, schedules, approval requests and
+activity, writes content items and media, and can create or change
 schedules and pause or stop an organization's scheduled work. It never
-publishes, approves or runs anything (see
+publishes, approves, runs anything on demand or reads a secret (see
 [The hosted gateway](#the-hosted-gateway) below). The rest of this page
 describes the process the desktop app
 ships, which speaks stdio and is not a client configuration.
@@ -22,7 +23,9 @@ the few [hidden by default](#hidden-tools), named by the operation id
 commands are split into two tools, so a distinct form gets its own
 tool: a read-only check, a fleet-wide scope, or a sign-up form. The
 base tool refuses the split-out argument and names the tool that owns
-it. A command added to the CLI appears as a tool once that binary is
+it.
+
+A command added to the CLI appears as a tool once that binary is
 rebuilt, and `make mcp-generate` fails if the tool list ever stops
 matching the bundle. `--schema` or `BLOWHORN_MCP_OPENAPI` can name
 another bundle. The tool inputs are the command's
@@ -33,16 +36,18 @@ built from.
 
 There are two agent doors into the same commands, and they differ in
 how the agent talks, not in what it can do, apart from the few
-tools the MCP server [hides by default](#hidden-tools). The MCP server
-is the standard plug: any MCP client can discover one tool per command
-and call it over the protocol. [blowhorn-axi](/docs/reference/cli/blowhorn-axi/) is the
-agent command line: an agent runs it directly and reads compact,
-agent-shaped answers, with every write a dry run until `--confirm`.
-Both drive the same `blowhorn` commands, and both rehearse before they
-act. If your assistant speaks MCP, connect it to the hosted server. If
-it runs shell commands, give it `blowhorn-axi` or the CLI itself. The
-steps for connecting a client are in
-[Connect an AI assistant over MCP](/docs/how-to/set-up/connect-mcp-client/).
+tools the MCP server [hides by default](#hidden-tools).
+
+The MCP server is the standard plug: any MCP client can discover one
+tool per command and call it over the protocol.
+[blowhorn-axi](/docs/reference/cli/blowhorn-axi/) is the agent command line: an agent
+runs it directly and reads compact, agent-shaped answers, with every
+write a dry run until `--confirm`. Both drive the same `blowhorn`
+commands, and both rehearse before they act. If your assistant speaks
+MCP, connect it to the hosted server. If it runs shell commands, give it
+`blowhorn-axi` or the CLI itself. The steps for connecting a client are
+in [Connect an AI assistant over
+MCP](/docs/how-to/set-up/connect-mcp-client/).
 
 ## Tour of the tools
 
@@ -143,13 +148,14 @@ client already set one. It prints nothing to stdout before the server
 starts. With the app in the Trash, no app found at all, or an engine
 without `bin/blowhorn`, it starts nothing: it prints one line to
 stderr and exits 1, and it never runs the uninstall or the cleanup
-that the `blowhorn` command runs in those cases. A checkout install
-(`tools/install.sh`) also writes `~/.local/bin/blowhorn-mcp`, which
-runs `tools/bin/blowhorn-mcp.sh`. That script runs
-`engine/rust/target/release/blowhorn mcp-server`, or, when the binary
-is not built, prints one line to stderr naming
-`make engine-rust-build` and exits 1. The tools run the `blowhorn`
-launcher beside it unless the client already set `BLOWHORN_MCP_CLI`.
+that the `blowhorn` command runs in those cases.
+
+A checkout install (`tools/install.sh`) also writes
+`~/.local/bin/blowhorn-mcp`, which runs `tools/bin/blowhorn-mcp.sh`.
+That script runs `engine/rust/target/release/blowhorn mcp-server`, or,
+when the binary is not built, prints one line to stderr naming `make
+engine-rust-build` and exits 1. The tools run the `blowhorn` launcher
+beside it unless the client already set `BLOWHORN_MCP_CLI`.
 
 | Fact | With the app |
 |---|---|
@@ -226,33 +232,40 @@ approval mode, not a confirmed MCP call. Approval mode is a Team plan
 feature and stays `off` until your plan includes it (see
 [Configuration](/docs/reference/configuration/#approval-mode)).
 
-Tool results never carry secrets. A string, number, object or array
+Tool results never carry stored credentials such as tokens or passwords
+(the one-file upload URL that the hosted `createMediaAsset` returns is a
+short-lived grant, described under the hosted tools). A string, number, object or array
 under a secret-named key (for example `access_token` or `GH_TOKEN`) is
 replaced with `"[redacted]"` before the result reaches the client. A
 boolean or null under such a key is kept, because neither can carry a
-secret: `auth_status` reports `"token_configured": true` as it is. Two
-more values are kept, both decided by the tool's output schema at that
-place: a value the schema limits to a fixed list (`enum` or `const`)
-that the value is on, such as `auth_login`'s `token_store`
-(`keychain` or `file`), and a value whose schema is marked
-`x-mcp-not-secret: true`, such as `profile_status`'s
-`credential_keys_present`, which lists the names of the credential keys
-that are set, never their values. This holds for every session,
-whatever its protocol version, so the text and `structuredContent`
-always say the same thing.
+secret: `auth_status` reports `"token_configured": true` as it is.
+
+Two more values are kept, both decided by the tool's output schema at
+that place:
+
+- a value the schema limits to a fixed list (`enum` or `const`)
+  that the value is on, such as `auth_login`'s `token_store`
+  (`keychain` or `file`);
+- a value whose schema is marked `x-mcp-not-secret: true`, such as
+  `profile_status`'s `credential_keys_present`, which lists the names of
+  the credential keys that are set, never their values.
+
+This holds for every session, whatever its protocol version, so the text
+and `structuredContent` always say the same thing.
 
 Text output is redacted too. After a secret-named word, a value that
 follows `:` or `=` is replaced, with or without spaces and with the key
 or the value in double or single quotes (`"access_token": "abc123"`,
 `'access_token': 'abc123'`, `access_token = abc123`,
-`password:hunter2`), as is the word after `Bearer`. This text rule runs
-over output that is not JSON and over every string value in each line
-of a JSON Lines stream (described below), one string at a time, so
-`?token=abc123` in a progress line's URL is replaced and every line
-stays valid JSON. One JSON document is redacted key by key with the
-rule above and nothing else, so a kept value such as
-`"api_token": true` stays valid JSON. A failed run
-reports its exit code and its (redacted) error, never the argv it ran.
+`password:hunter2`), as is the word after `Bearer`.
+
+This text rule runs over output that is not JSON and over every string
+value in each line of a JSON Lines stream (described below), one string
+at a time, so `?token=abc123` in a progress line's URL is replaced and
+every line stays valid JSON. One JSON document is redacted key by key
+with the rule above and nothing else, so a kept value such as
+`"api_token": true` stays valid JSON. A failed run reports its exit code
+and its (redacted) error, never the argv it ran.
 
 ### Destructive and additive tools
 
@@ -271,46 +284,51 @@ something away. False means the tool only adds new things, such as a
 post, a comment, a follow, a star, a Slack message, an accepted
 invitation, a new record or a reaction. Blowhorn's own bookkeeping on
 the record it just acted on, such as marking a content item as posted,
-does not count as changing what exists. True means it may delete,
-overwrite, replace or undo existing state: an upsert, a set, an edit,
-a delete, an unfollow, a withdrawal,
-a pause or a stop. Where the command's code leaves it unclear, the
-tool is marked destructive. A client may use the hint to ask you
-before a destructive call; an additive call still reaches the outside
-world, so it is still a dry run until `confirm` is true.
+does not count as changing what exists.
 
-The additive tools are `accept`, `analytics`, `diagnostics_bundle`, `diagnostics_case_prepare`, `diagnostics_case_send`,
-`chrome_create_profile`,
-`chrome_extension_enable`, `chrome_open`, `chrome_open_profile`,
-`chrome_remember`,
-`chrome_spaces_setup`, `comment`,
-`diagnostics_opened`, `diagnostics_support`, `find`, `follow`, `post`,
-`profile_create`, `slack_react`, `slack_send`, `star` and `storage_connect`
-(it only prints your Blowhorn account's Google Drive page, which you open), and the
-page-invitation tool described in the next paragraph. Every other
-changing tool is destructive. `risk_grid` is read-only: it only reads
-your profiles and runs, so it runs for real with no `confirm`. `find`
-stays a preview: it writes nothing to your profiles, but every call
-signs in to Bluesky live, so it is a dry run until `confirm` is true,
-like any other changing tool. `analytics` stays a preview too: it only
-reads the platforms, but every call signs in live and writes export
-files, so it is a dry run until `confirm` is true, like any other
-changing tool.
+True means it may delete, overwrite, replace or undo existing state: an
+upsert, a set, an edit, a delete, an unfollow, a withdrawal, a pause or
+a stop. Where the command's code leaves it unclear, the tool is marked
+destructive. A client may use the hint to ask you before a destructive
+call; an additive call still reaches the outside world, so it is still a
+dry run until `confirm` is true.
+
+The additive tools are `accept`, `analytics`, `diagnostics_bundle`,
+`diagnostics_case_prepare`, `diagnostics_case_send`,
+`chrome_create_profile`, `chrome_extension_enable`, `chrome_open`,
+`chrome_open_profile`, `chrome_remember`, `chrome_spaces_setup`,
+`comment`, `diagnostics_opened`, `diagnostics_support`, `find`,
+`follow`, `post`, `profile_create`, `slack_react`, `slack_send`, `star`
+and `storage_connect` (it only prints your Blowhorn account's Google
+Drive page, which you open), and the page-invitation tool described in
+the next paragraph. Every other changing tool is destructive.
+
+`risk_grid` is read-only: it only reads your profiles and runs, so it
+runs for real with no `confirm`. `find` stays a preview: it writes
+nothing to your profiles, but every call signs in to Bluesky live, so it
+is a dry run until `confirm` is true, like any other changing tool.
+`analytics` stays a preview too: it only reads the platforms, but every
+call signs in live and writes export files, so it is a dry run until
+`confirm` is true, like any other changing tool.
 
 Some commands are split into more than one tool, so each form keeps
 its own label. The page-invitation command is additive, and its
 held-entry form, `invite_held`, carries `--requeue` and `--dismiss` (a
 destructive tool, because it removes a held entry or rewrites its
 note). `slack_react` is additive, and `slack_unreact` carries `--remove`
-(it deletes a reaction). `post` gains `post_check_queue`, which only
-shows pending posts and is read-only, and `chrome_attach_chrome` gains
+(it deletes a reaction).
+
+`post` gains `post_check_queue`, which only shows pending posts and is
+read-only, and `chrome_attach_chrome` gains
 `chrome_attach_chrome_status`, the `status` action on its own, also
 read-only. `schedule_pause` and `schedule_resume` each gain an `--all`
 form for every computer sharing the store, `auth_login` gains
 `auth_login_sign_up`, `profile_auth` gains `profile_auth_all`, and
 `auth_anonymous_usage_stats` gains `auth_anonymous_usage_stats_on` and
-`auth_anonymous_usage_stats_off`, and `auth_share_activity_publicly` gains
-`auth_share_activity_publicly_on` and `auth_share_activity_publicly_off`.
+`auth_anonymous_usage_stats_off`, and `auth_share_activity_publicly`
+gains `auth_share_activity_publicly_on` and
+`auth_share_activity_publicly_off`.
+
 The base tool does not accept the split-out
 arguments: a call to `slack_react` that names `remove` is refused as an
 unknown argument, and the refusal says `remove belongs to slack_unreact`.
@@ -331,16 +349,28 @@ of their flags removes something, such as `schedule_bootstrap`
 
 ### Hidden tools
 
-Nine tools are hidden from MCP clients by default. Seven of them
+Eleven tools are hidden from MCP clients by default. Seven of them
 remove or replace your Blowhorn install, remove a background
 service or a LaunchAgent, or sign you out: `uninstall`,
 `service_uninstall`, `service_adopt`, `auth_logout`, `desktop_build`,
 `desktop_install`, and `chrome_attach_chrome_uninstall_agent`, which is
 the `uninstall-agent` action of `blowhorn chrome attach-chrome` split
-out of that command. `profile_verify` reads the app password or token
+out of that command.
+
+`profile_verify` reads the app password or token
 it checks on stdin, and an MCP call never has one to give it.
 `auth_sign_up` creates a Blowhorn account and also reads the password
-on stdin, so it stays hidden the same way. They are not in
+on stdin, so it stays hidden the same way.
+
+`approvals_approve` and `approvals_deny` decide a request to approve a
+held post, which is a person's act: `blowhorn approvals approve` and
+`deny` refuse an agent caller, and Cloud refuses an AI app's own
+sign-in on those routes, so opting them in gains nothing. A person
+decides in the desktop app or a terminal (see [Approve posts an AI app
+wrote](/docs/how-to/publish/approve-ai-app-posts/)). `approvals_list` is
+served: an agent may read what waits.
+
+They are not in
 `tools/list`, and a call to one answers that the tool is labeled experimental and is not available for
 use. The answer never says how to enable it: that is the operator's
 choice, below. Their `x-mcp` (or the `x-mcp` variant that
@@ -355,12 +385,13 @@ To serve one, name it when the server starts, with
 combine. There is no wildcard: each tool is named on its own. A name
 that is not a hidden tool, a typo or a tool that is already served,
 stops the server at startup with exit 1 and a line on stderr listing
-the hidden tools, so an opt-in never silently does nothing. An
-opted-in tool keeps its hints, its `outputSchema` and every gate
+the hidden tools, so an opt-in never silently does nothing.
+
+An opted-in tool keeps its hints, its `outputSchema` and every gate
 above: it still runs as a dry run until `confirm` is true.
-`--list-tools` and `--check-coverage` honour the same opt-ins, so
-the coverage check holds an opted-in tool to the same output schema
-rules as the rest and leaves a hidden one it is not serving alone.
+`--list-tools` and `--check-coverage` honour the same opt-ins, so the
+coverage check holds an opted-in tool to the same output schema rules as
+the rest and leaves a hidden one it is not serving alone.
 
 ```bash
 BLOWHORN_MCP_ALLOW_HIDDEN_TOOLS=auth_logout \
@@ -398,16 +429,18 @@ Every command the server runs gets `BLOWHORN_ACTOR=agent`, whatever
 the server's own environment says. `BLOWHORN_ACTOR=human` (or any
 other value) in the client's `env` is ignored, and the server says so
 in one line on stderr when it starts. No tool takes an argument that
-names the caller. Under approval mode `agent` or `all`, on a plan that
-includes approval before publishing, the queue
-rules in [You are in control](/docs/explanation/youre-in-control/)
-therefore apply to MCP calls exactly as they apply to any other agent
-caller. No plan includes it yet, so for now every run's mode is `off`. `content_approve` is a tool like any other, but
-`content approve` refuses an agent caller in every approval mode, so
-an agent can never approve its own content through this server. Under
-`off` that refusal protects little: an agent's content writes keep the
-`Approved?` value it sets, and confirmed ad-hoc actions publish, so
-nothing waits for a person.
+names the caller.
+
+Under approval mode `agent` or `all`, on a plan that includes approval
+before publishing, the queue rules in [You are in
+control](/docs/explanation/youre-in-control/) therefore apply to MCP
+calls exactly as they apply to any other agent caller. No plan includes
+it yet, so for now every run's mode is `off`. `content_approve` is a
+tool like any other, but `content approve` refuses an agent caller in
+every approval mode, so an agent can never approve its own content
+through this server. Under `off` that refusal protects little: an
+agent's content writes keep the `Approved?` value it sets, and confirmed
+ad-hoc actions publish, so nothing waits for a person.
 
 ## Structured output
 
@@ -469,15 +502,16 @@ Redaction. The output is checked as the command printed it, then
 redacted, then checked again. A value under a secret-named key that
 redaction keeps (a boolean, null, a value on its schema's fixed list,
 or a value marked `x-mcp-not-secret`) arrives intact. Anything else
-there becomes the string `"[redacted]"`. The server checks every tool's
-schema when it starts and refuses to start if a secret-named field
-would reject `"[redacted]"` without being kept by one of those rules,
-so no tool declares a schema it can never meet. In the current schemas
-no field is affected. The "only before redaction" row above remains as
-a safety net. Some MCP client libraries refuse a result that has no
-`structuredContent` from a tool that declares an `outputSchema`; with
-such a client, read such a result as text, or use a session on an
-earlier protocol version.
+there becomes the string `"[redacted]"`.
+
+The server checks every tool's schema when it starts and refuses to
+start if a secret-named field would reject `"[redacted]"` without being
+kept by one of those rules, so no tool declares a schema it can never
+meet. In the current schemas no field is affected. The "only before
+redaction" row above remains as a safety net. Some MCP client libraries
+refuse a result that has no `structuredContent` from a tool that
+declares an `outputSchema`; with such a client, read such a result as
+text, or use a session on an earlier protocol version.
 
 `auth_login`. With `confirm` true, a real sign-in prints a JSON Lines
 stream: an `{"event":"authorize"}` line, then the sign-in result. On a
@@ -584,14 +618,14 @@ scrape_configs:
 
 It serves stdio only. It does not serve Streamable HTTP, OAuth, or
 per-organization scoping. Those belong to the hosted Blowhorn MCP
-server, documented in the next section. Asking this server for HTTP
+server, documented in [The hosted gateway](#the-hosted-gateway). Asking this server for HTTP
 refuses at startup:
 
 ```bash
 ~/.local/bin/blowhorn-mcp --transport http
 ```
 
-### The hosted gateway
+## The hosted gateway
 
 A permanent transport proxy runs at `https://mcp.blowhorn.ai`
 (`hosted/` in blowhorn-ai/blowhorn-mcp). It is the public edge of the
@@ -619,61 +653,425 @@ Blowhorn desktop app has no screen for creating one.
 as a Remote MCP and leaves the OAuth client fields empty so dynamic
 client registration can run.
 
-Cloud 1.0.415 serves 23 tools through the gateway. Newer Cloud versions add more tools; `tools/list` shows the current set.
-Thirteen reads: `listContentItems`, `getContentItem`, `getEvents`,
-`getConnections`, `getPlatformSessions`, `listSchedules`,
-`getScheduleById`, `getMediaAssetQuota`, `listMediaAssets`,
-`getMediaAsset`, `getChromeProfileMappings`, `getOrgSchedulePause` and
-`getOrgScheduleStop`. Ten writes: `insertContentItem`,
-`updateContentItem`, `updateContentItemFields`, `retractContentItem`,
-`createMediaAsset`, `completeMediaAsset`, `createSchedule`,
-`updateSchedule`, `updateOrgSchedulePause` and `updateOrgScheduleStop`.
-The reads let a client review your queue, a post, your activity, your
-connections, where your social accounts are signed in and your
-schedules. The media reads and writes are for attaching an image or
-video, as in [Upload images and video](#upload-images-and-video).
-The content and media writes need the `content:write` scope, the
-schedule writes `createSchedule` and `updateSchedule` need
-`schedule:write`, and `updateOrgSchedulePause` and
-`updateOrgScheduleStop` need `controls:write`. The content writes add, change
-or withdraw content items. No hosted tool publishes, approves or runs
-anything: the schedule tools can create or change schedules and pause
-or stop an organization's scheduled work, but the desktop app still
-does the posting from your computer. The hosted server also serves the
-resource `cloud://account/context` and two prompts, `draft-posts` and
-`weekly-results`. The
-desktop app posts an item only when it passes two
-gates: it is marked ready (`data.approved` true, the `Approved?`
-column) and it is not held for approval (the item's `approved` is not
-false). Approval before publishing is a plan entitlement
-([Pricing](https://blowhorn.ai/pricing)) that no plan includes yet:
-until the organization's plan includes it, an item they write is not
-held, so one written with `data.approved` true is posted on your own
-schedule and one written without it waits as a draft until a person
-marks it ready in the app. Once the plan includes it, those writes are
-held until a person approves them, whatever `data.approved` says, and
-read as `held` in the app and in `content list`. Each organization has a daily cap on
-items created by AI apps; a create past it answers `429`. Send an
-`idempotencyKey` argument on `insertContentItem` so a retry is safe. Send `expectedFingerprint`
-from the latest read on `updateContentItem`; a stale value answers 409
-and changes nothing. A token without `content:write` is refused with
-`403 insufficient_scope`. Where a tool needs an organization, pass it
-as the `organizationId` argument.
+Cloud 1.0.416 and later serve 37 tools through the gateway: 27 reads
+and ten writes. Earlier Cloud releases served fewer: 23 at 1.0.415, 15
+at 1.0.412 through 1.0.414, and 14 at 1.0.405 through 1.0.411. The next
+Cloud release adds more reads; they are listed under
+[Coming in the next Cloud release](#coming-in-the-next-cloud-release)
+and are not available before it. `tools/list` shows the set your
+connection has today. The server also serves the resource
+`cloud://account/context` (who you are, your organizations, your plan
+and the desktop app's last check-in, in one read; it needs
+`account:read`) and two prompts, `draft-posts` and `weekly-results`. It
+does not offer sampling.
+
+### What each tool does
+
+Each tool has one classification:
+
+- A **Read** returns data and changes nothing in your account.
+- A **Write** changes something in your Blowhorn account: your queue,
+  your schedules or your uploads.
+- A **Sensitive write** is a write that can end or withdraw something a
+  person set up: taking an item back out of the queue, cancelling a
+  schedule, or stopping all of an organization's scheduled work. A
+  client sees it as `destructiveHint` true, and a careful client asks
+  you before each one.
+
+No hosted tool publishes, approves, purchases, sends a message, shares
+or deletes. No tool both reads and writes under a read's name.
+
+**Plan-gated** says the tool needs a Blowhorn plan. In an organization
+whose plan does not include it, the call is refused with the
+`plan_required` tool error and does nothing
+([When your plan does not include a tool](#when-your-plan-does-not-include-a-tool)).
+The tools that read your account, profiles, connections, schedules and
+activity are never plan-gated, so an assistant can always find out
+where you stand.
+
+| Tool | Classification | Scope | Plan-gated | What it does |
+|------|----------------|-------|------------|--------------|
+| `listContentItems` | Read | `content:read` | Yes | Lists the content items in your queue, with whether each is marked ready, held for approval or posted |
+| `getContentItem` | Read | `content:read` | Yes | Returns one content item |
+| `getMentionAliases` | Read | `content:read` | Yes | Looks up the handle a member confirmed for each person or company a post tags, per platform |
+| `insertContentItem` | Write | `content:write` | Yes | Adds a planned post to your queue. It stays a draft unless marked ready, and posts on your own schedule only once marked ready and not held for approval. Counts toward the organization's daily cap on items created by AI apps |
+| `updateContentItem` | Write | `content:write` | Yes | Replaces the fields it sends (a sent `data` replaces all of it). Needs `expectedFingerprint` from the latest read |
+| `updateContentItemFields` | Write | `content:write` | Yes | Changes only the `data` keys it sends and keeps the rest. Needs `expectedFingerprint` from the latest read |
+| `retractContentItem` | Sensitive write | `content:write` | Yes | Takes a queued item back out of what the desktop app will post, without deleting it. Only a person in the app puts it back |
+| `getMediaAssetQuota` | Read | `content:read` | Yes | Returns the upload limits, the storage in use and your live Google Drive connections |
+| `listMediaAssets` | Read | `content:read` | Yes | Lists your uploaded images and videos |
+| `getMediaAsset` | Read | `content:read` | Yes | Returns one uploaded image or video and its status |
+| `createMediaAsset` | Write | `content:write` | Yes | Starts the upload of an image or video to your Google Drive and answers a one-file upload URL ([Upload images and video](#upload-images-and-video)) |
+| `completeMediaAsset` | Write | `content:write` | Yes | Checks the uploaded file against its declared size, type and SHA-256 and makes the asset `ready` |
+| `listRequests` | Read | `approvals:read` | Yes | Lists approval requests, pending and decided. No tool approves or denies one |
+| `getRequest` | Read | `approvals:read` | Yes | Returns one approval request and, once decided, who decided it, when and with what note |
+| `listSchedules` | Read | `schedule:read` | No | Lists your schedules: actions a Blowhorn desktop app of the organization runs when they are due |
+| `getScheduleById` | Read | `schedule:read` | No | Returns one schedule, with the outcome of its last run |
+| `createSchedule` | Write | `schedule:write` | No | Creates a one-time or recurring schedule, or a dry run, that a desktop app of the organization runs when it is due |
+| `updateSchedule` | Sensitive write | `schedule:write` | No | Changes, pauses, re-runs or cancels a schedule. Send `expectedUpdatedAt` from the latest read |
+| `getOrgSchedulePause` | Read | `schedule:read` | No | Returns whether all of the organization's scheduled work is paused, and why |
+| `getOrgScheduleStop` | Read | `schedule:read` | No | Returns whether all of the organization's scheduled work is stopped, and why |
+| `updateOrgSchedulePause` | Write | `controls:write` | No | Pauses or resumes all of the organization's scheduled work. A run in progress finishes |
+| `updateOrgScheduleStop` | Sensitive write | `controls:write` | No | Stops, or releases the stop on, all of the organization's scheduled work. Running work ends at its next safe point and is not finished later |
+| `getEvents` | Read | `events:read` | No | Lists your activity events |
+| `getProfiles` | Read | `profiles:read` | No | Lists the publishing profiles you can see. `name` finds a profile by its name |
+| `getProfileById` | Read | `profiles:read` | No | Returns one publishing profile |
+| `getProfileConnections` | Read | `profiles:read` | No | Lists the platform accounts one publishing profile posts through |
+| `getProfileConnectionMappings` | Read | `profiles:read` | No | Lists which platform accounts each publishing profile posts through, as ids |
+| `getWorkspaces` | Read | `profiles:read` | No | Lists the workspaces you can see |
+| `getWorkspaceById` | Read | `profiles:read` | No | Returns one workspace |
+| `getProfilesOfWorkspace` | Read | `profiles:read` | No | Lists the publishing profiles assigned to one workspace |
+| `getConnections` | Read | `connections:read` | No | Lists your connections, such as your connected social profiles, with a count by status |
+| `getDesktopConnectionsOfOrganization` | Read | `connections:read` | No | Lists the computers that run the organization's Blowhorn desktop app, and whether each is online. Nothing scheduled runs without one |
+| `getPlatformSessions` | Read | `connections:read` | No | Lists where each social account is signed in ([Where an account is signed in](#where-an-account-is-signed-in)) |
+| `getChromeProfileMappings` | Read | `connections:read` | No | Lists the computers you can see in the organization, each with the Google Chrome profiles mapped there and the Blowhorn profiles and platforms they serve ([Chrome profile mappings in your account](/docs/reference/chrome-profile-mappings/)) |
+| `getUser` | Read | `account:read` | No | Returns who you are, and the organizations and roles you have |
+| `getOrgs` | Read | `account:read` | No | Lists the organizations you belong to. Pass one `id` as `organizationId` |
+| `getFeaturesByOrganization` | Read | `account:read` | No | Lists the features the organization's plan includes |
+
+Every tool call, read or write, is recorded as an event in your Blowhorn
+activity, which `getEvents` lists: the tool, the outcome and the
+arguments, with every value under a secret-named key redacted. Recording
+is best effort and never delays or changes a result. A call refused by
+the gateway's rate limit, or with `401`, records nothing. That event is
+the only thing a Read leaves behind.
+
+Cloud redacts every value under a secret-named key before a result
+leaves, so no result carries a password, token, cookie or credential,
+and no tool lists, creates or changes a credential. One result is a
+grant all the same: the `upload.url` that `createMediaAsset` returns
+lets its holder send that one file to your Google Drive until
+`upload.expiresAt`. Treat it as a secret: a client must never store,
+log or show it, or put it in a content item.
+
+Every tool also carries the standard MCP annotations, set from the kind
+of request it makes and never written by hand. Every tool has
+`openWorldHint` false. A Read has `readOnlyHint` true, `destructiveHint`
+false and `idempotentHint` true. A Write has `readOnlyHint` false and
+`destructiveHint` false, and a Sensitive write `destructiveHint` true;
+a write's `idempotentHint` differs by tool.
+
+### Coming in the next Cloud release
+
+Cloud 1.0.418, the next release, adds eight reads: results, run records
+and a plan summary. They are not available before that release: a
+connection today does not list them, and a client must never call a
+tool its `tools/list` does not show. The analytics reads need a new
+scope, `analytics:read` ("Read your analytics, such as follower history
+and how your posts were received" on the consent screen).
+
+| Tool | Classification | Scope | Plan-gated | What it does |
+|------|----------------|-------|------------|--------------|
+| `getActivityResult` | Read | `analytics:read` | Yes | Shows what happened to one content item: whether it went out, its link, and how it was received and the follower change around it, where measured |
+| `listActivityMetrics` | Read | `analytics:read` | Yes | Lists how each post was received (impressions, clicks, reactions and more), one reading per export day |
+| `listContentMetrics` | Read | `analytics:read` | Yes | Lists daily content figures of the organization's pages |
+| `listFollowerMetrics` | Read | `analytics:read` | Yes | Lists daily new-follower figures of the organization's pages |
+| `listFollowerHistory` | Read | `analytics:read` | Yes | Lists follower totals over time for the organization's profiles and pages |
+| `listFollowerDemographics` | Read | `analytics:read` | Yes | Lists who follows the organization's pages, by location, job function, seniority, industry or company size |
+| `listRuns` | Read | `events:read` | Yes | Lists the run records your computers wrote: each action run or scheduler tick, with its status, counts and error |
+| `getEntitlementSummary` | Read | `account:read` | No | Shows what the organization's plan allows and how much of it is in use, including whether AI app writes wait for approval and the daily cap on them |
+
+### Inputs and outputs
+
+`tools/list` is the source of truth for the inputs: it serves each
+tool's full `inputSchema` (JSON Schema), with its title, description and
+annotations. The table names the main arguments. Every tool also takes
+an optional `organizationId`, the organization the call acts in; left
+out, your selected organization applies, or your only one. Lists come
+back in pages: ask for one with `page` (from 0) and `pageSize`.
+
+A result is the JSON Cloud answered, as one text block, and as
+`structuredContent` too when it is a JSON object. Every tool advertises
+an `outputSchema` for that `structuredContent`, except
+`getFeaturesByOrganization`, whose answer is a JSON array and comes as
+text only. A result larger than 2 MB is not returned: the call answers
+a tool error. A content item has the shape in the
+[content item contract](/docs/reference/content-item-contract/).
+
+| Tool | Inputs | Output |
+|------|--------|--------|
+| `listContentItems` | Optional: `search`, `profile`, `order` (`rowNumber`, `createdAt` or `updatedAt`), `page`, `pageSize` | A page of content items |
+| `getContentItem` | Required: `contentItemId` | The content item |
+| `getMentionAliases` | Optional: `entity` (repeatable), `platform` (`linkedin`, `x`, `bluesky`, `reddit` or `slack`), `search`, `order`, `page`, `pageSize` | A page of confirmed handles, each for one person or company on one platform |
+| `insertContentItem` | Required: `profile`. Optional: `data` (the content values), `mediaAssetIds`, `idempotencyKey` (sent to Cloud as the `Idempotency-Key` header), `rowNumber`. Leave `approvalPolicy` out: an AI app that sets it is refused | The saved content item |
+| `updateContentItem` | Required: `contentItemId`, `profile`, `expectedFingerprint` (from the latest read). Optional: `data`, `mediaAssetIds`, `rowNumber`. Leave `approvalPolicy` out, or send the stored value | The saved content item |
+| `updateContentItemFields` | Required: `contentItemId`, `expectedFingerprint` (from the latest read). Optional: `data` (only the keys to change; a key sent as null is removed), `profile`, `rowNumber`, `mediaAssetIds`. Leave `approvalPolicy` out: an AI app that changes it is refused | The saved content item |
+| `retractContentItem` | Required: `contentItemId`. Optional: `expectedFingerprint`, `reason` | The content item, no longer ready and held for approval |
+| `getMediaAssetQuota` | None of its own | The accepted content types, the size, retention and storage limits, the storage in use, the `backends` served and `driveConnections` |
+| `listMediaAssets` | Optional: `status` (`pending`, `ready`, `rejected` or `expired`), `search`, `order` (`createdAt`, `expiresAt` or `bytes`), `page`, `pageSize` | A page of media assets |
+| `getMediaAsset` | Required: `mediaAssetId` | The media asset with its status and, when rejected, its `rejectionReason`. No upload or download URL |
+| `createMediaAsset` | Required: `backend` (`gdrive`), `contentType`, `bytes`, `sha256`, `locationStripped`. Optional: `connectionId`, `name`, `retainUntil` | The `pending` media asset and an `upload` object: `method`, `url`, `headers` and `expiresAt` |
+| `completeMediaAsset` | Required: `mediaAssetId` | The media asset, now `ready` |
+| `listRequests` | Optional: `status` (`pending`, `approved`, `denied` or `superseded`), `kind` (`content_item_approval`), `order`, `page`, `pageSize` | A page of approval requests, newest first. Each names its subject (`subjectId`, the content item), its `status`, the AI app that wrote it (`createdByClient`) and, once decided, `decidedBy`, `decidedAt` and `note` |
+| `getRequest` | Required: `requestId` | The approval request |
+| `listSchedules` | Optional: `workspaceId`, `status`, `search`, `order`, `page`, `pageSize` | A page of schedules. A schedule that is running names the connection that runs it |
+| `getScheduleById` | Required: `scheduleId` | The schedule, with `status`, `lastOutcome` and `lastError` |
+| `createSchedule` | Required: `name`, `action`. Optional: `params`, `runAt`, `recurrence`, `timezone`, `workspaceId`, `dryRun`, `paused`, `enabled`, `status` (`pending` or `scheduled`), `posture`, `visibility`, `targetType` with `targetId`, `idempotencyKey` (sent to Cloud as the `Idempotency-Key` header) | The created schedule |
+| `updateSchedule` | Required: `scheduleId`, `name`, `action`. Optional: `params`, `runAt`, `nextRunAt`, `recurrence`, `timezone`, `paused`, `enabled`, `status` (`cancelled` ends the schedule without deleting it), `dryRun`, `posture`, `visibility`, `expectedUpdatedAt` (the `updatedAt` of the latest read) | The changed schedule |
+| `getOrgSchedulePause` | Required: `orgId` | Whether the organization's scheduled work is paused, with `pausedAt`, `pausedBy` and `reason` |
+| `getOrgScheduleStop` | Required: `orgId` | Whether the organization's scheduled work is stopped, with `stoppedAt`, `stoppedBy`, `reason` and `raisedPause` |
+| `updateOrgSchedulePause` | Required: `orgId`, `paused`. Optional: `reason` | The organization's pause setting |
+| `updateOrgScheduleStop` | Required: `orgId`, `stopped`. Optional: `reason` | The organization's stop setting |
+| `getEvents` | Optional: `scope` (`user`, the default, or `organization`), `search`, `filter`, `order`, `page`, `pagesize` | A page of activity events |
+| `getProfiles` | Optional: `name` (an exact name, ignoring case), `userId`, `search`, `order`, `page`, `pageSize` | A page of publishing profiles |
+| `getProfileById` | Required: `profileId` | The publishing profile |
+| `getProfileConnections` | Required: `profileId`. Optional: `kind`, `search`, `order`, `page`, `pageSize` | A page of the profile's platform accounts: id, name, kind, type and status |
+| `getProfileConnectionMappings` | Optional: `page`, `pageSize` | A page of profile and connection id pairs |
+| `getWorkspaces` | Optional: `search`, `filter`, `order`, `page`, `pageSize` | A page of workspaces |
+| `getWorkspaceById` | Required: `workspaceId` | The workspace |
+| `getProfilesOfWorkspace` | Required: `workspaceId`. Optional: `search`, `filter`, `order`, `page`, `pageSize` | A page of the workspace's publishing profiles |
+| `getConnections` | Optional: `kind`, `status`, `type`, `name`, `search`, `filter`, `order`, `page`, `pageSize` | A page of connections, with a count by status |
+| `getDesktopConnectionsOfOrganization` | Optional: `owner`, `page`, `pageSize` | A page of the computers running the desktop app, each with its status |
+| `getPlatformSessions` | Optional: `platform`, `handle`, `installationId`, `state`, `page`, `pageSize` | A page: `locations`, `page`, `pageSize` and `totalCount` ([Where an account is signed in](#where-an-account-is-signed-in)) |
+| `getChromeProfileMappings` | Optional: `installationId`, `appProfileId`, `ownerUserId`, `page`, `pageSize` | A page of computers, each with its mapped Google Chrome profiles. Never a cookie, token, credential, folder path or Google account email |
+| `getUser` | None of its own | You: id, names, your selected organization and your organizations with your role in each. Never your email |
+| `getOrgs` | Optional: `search`, `order`, `page`, `pageSize` | A page of your organizations: id, name and description |
+| `getFeaturesByOrganization` | Required: `orgId` | The plan's features and their quantities, as text |
+
+### Scopes
+
+Every tool needs its own OAuth scope, reads included: the Scope column
+above names it. Cloud has checked a scope on every tool since 1.0.415;
+before that, only the writes needed one. The consent screen shows one
+line for each scope a client asks for:
+
+| Scope | What the consent screen says | What it authorizes |
+|-------|------------------------------|--------------------|
+| `content:read` | Read your content and uploaded media | `listContentItems`, `getContentItem`, `getMentionAliases`, `getMediaAssetQuota`, `listMediaAssets`, `getMediaAsset` |
+| `content:write` | Add and edit content that goes out on your schedule, and upload images and videos to your Google Drive | `insertContentItem`, `updateContentItem`, `updateContentItemFields`, `retractContentItem`, `createMediaAsset`, `completeMediaAsset`. Never a delete |
+| `approvals:read` | Read the approval requests of your organization, never decide them | `listRequests`, `getRequest` |
+| `schedule:read` | Read your schedules | `listSchedules`, `getScheduleById`, `getOrgSchedulePause`, `getOrgScheduleStop` |
+| `schedule:write` | Create, change and cancel your schedules, never delete them | `createSchedule`, `updateSchedule` |
+| `controls:write` | Pause or stop all of your organization's scheduled work, and lift the pause or stop | `updateOrgSchedulePause`, `updateOrgScheduleStop` |
+| `events:read` | Read your activity | `getEvents` |
+| `profiles:read` | Read your publishing profiles, your workspaces and the accounts linked to your profiles | `getProfiles`, `getProfileById`, `getProfileConnections`, `getProfileConnectionMappings`, `getWorkspaces`, `getWorkspaceById`, `getProfilesOfWorkspace` |
+| `connections:read` | Read your connected profiles, social account sign-ins and Chrome profiles | `getConnections`, `getDesktopConnectionsOfOrganization`, `getPlatformSessions`, `getChromeProfileMappings` |
+| `account:read` | Read your profile | `getUser`, `getOrgs`, `getFeaturesByOrganization` and the `cloud://account/context` resource |
+| `profiles:write` | Create and edit your publishing profiles, never delete them | No tool yet |
+
+A client also asks for the sign-in scopes (`openid`, `offline_access`,
+`offline`). The client decides which scopes to ask for. Blowhorn's
+consent screen lists them and is one allow or deny for everything the
+client asked for; it has no switch that removes one scope from a
+request.
+
+### Permissions
+
+Every tool runs as the user who authorized the client, with that user's
+organization membership and permissions in Blowhorn. Connecting a client
+adds no permission: a tool returns only what you could see yourself, and
+a write changes only what you could change yourself. An organization you
+do not belong to answers as not found. The gateway and the tools filter
+nothing of their own.
+
+An OAuth scope narrows a connection further; it never widens one. An AI
+app holds the intersection of your permissions and its scopes, and some
+permissions no scope carries, so an AI app never has them even when you
+do. Those are deciding an approval, administering the organization (so
+`getEvents` with `scope` `organization` is refused through an AI app),
+reading organizations you do not belong to, deleting a schedule,
+and creating, listing or changing your API tokens or platform
+credentials.
+
+### A read-only connection
+
+A connection granted only read scopes is read-only: each write needs
+`content:write`, `schedule:write` or `controls:write`, and is refused
+with `403 insufficient_scope` without one. A connection granted
+`content:read` alone reads your queue and uploads and nothing else;
+each other read is refused the same way until the client asks for its
+scope.
+
+A connection you made before Cloud 1.0.415 may hold no read scope. Its
+reads then answer `403 insufficient_scope`, never an empty list: sign in
+again from the client so it asks for the scopes again. If that sign-in
+fails with `invalid_scope`, the client was registered before the new
+scopes existed: remove the server from the client and add it again, so
+it registers again.
+
+This limit belongs to an OAuth sign-in. A Blowhorn API token sent as a
+Bearer header acts with your own permissions and is not narrowed by an
+OAuth scope, so a Bearer token is never a read-only connection.
+
+### What the writes do
+
+**No AI app approves its own work, or reads a secret.** No hosted tool
+approves or denies a request, lifts an approval hold, publishes or
+runs anything on demand, and none returns a password, token, cookie or
+credential. Cloud refuses an AI app's sign-in on the approve and deny
+routes and on the routes that mint, list or change tokens and
+credentials, whatever permissions you hold. An AI app cannot set an
+item's `approvalPolicy` to skip approval either.
+
+**Two gates.** The desktop app posts a content item only when both are
+open:
+
+1. **Marked ready**: `data.approved` is true (the `Approved?` column).
+   An item written without it waits as a draft until someone marks it
+   ready.
+2. **Not held for approval**: the item's `approved` is not false, so no
+   approval request is open.
+
+Whether an AI app's write is held follows the organization's plan.
+Approval before publishing (publish approval) is a plan entitlement
+([Pricing](https://blowhorn.ai/pricing)) that no plan includes yet.
+Until the organization's plan includes it, an AI app's write is not
+held, so an item it marks ready is posted on your own schedule and one
+it leaves unmarked waits as a draft.
+
+Once the plan includes it, every
+`insertContentItem` and every content edit an AI app makes lands held,
+with a pending approval request, whatever `data.approved` says; the
+item reads as `held` in the app and in `content list`. A person
+approves or denies it in the desktop app's **Held for approval** list or
+with `blowhorn approvals`
+([Approve posts an AI app wrote](/docs/how-to/publish/approve-ai-app-posts/)).
+
+Approving lifts the hold and nothing else: a draft stays a draft until
+someone marks it ready. An AI app sees what waits through `listRequests`
+and `getRequest`, and an edit closes the open request (`superseded`)
+and opens a fresh one while the item stays held.
+
+On a plan with publish approval, an AI app also cannot create a live
+engagement schedule, or re-arm one. That is an action that acts on a platform by
+itself, such as a follow, an invitation, a connection request, an
+acceptance, a comment that carries its message, or a post set to
+amplify. It is refused with
+`403`; offer a dry run (`dryRun` true) instead, or create it yourself in
+the app. Pausing, cancelling or renaming a schedule is never held.
+
+The content writes add or change content items. `retractContentItem`
+takes an item back out of what the desktop app will post: on every
+plan, publish approval or not, it marks the item not ready and holds it
+with a pending approval request. It deletes nothing, and only a person
+puts it back, by marking it ready and approving it in the app.
+
+Each organization has a daily cap on items created by AI apps (a create
+past it answers the `cap_reached` tool error) and another on schedules
+they create (a create past it answers `rate_limited` with `errorCode`
+`meshery_cloud-3963` until the next UTC day).
+
+Send the `idempotencyKey` argument on
+`insertContentItem` and `createSchedule` so a retry creates nothing
+twice. Send `expectedFingerprint` from the latest read on
+`updateContentItem` and `updateContentItemFields`, and
+`expectedUpdatedAt` on `updateSchedule`; a stale value answers the
+`conflict` tool error and changes nothing. `createMediaAsset` and
+`completeMediaAsset` upload a file and post nothing: an upload goes out
+only when a content item names it in `mediaAssetIds`.
+
+The schedule writes create or change schedules; a desktop app of the
+organization runs each one when it is due, from that computer. A
+schedule with `dryRun` true rehearses and never acts on a platform, a
+schedule set to `cancelled` is never run again, and a schedule the app
+cannot run is marked failed with the reason in its `lastError`
+([Jobs](/docs/reference/jobs/#dry-runs-cancelled-schedules-and-a-content-item-target)).
+`updateOrgSchedulePause` holds every schedule and lets a run in progress
+finish. `updateOrgScheduleStop` ends running work at its next safe
+point, and that work is not finished later; prefer the pause.
+
+### Status handling
+
+A call can fail in two places, and a client has to read both.
+
+The request itself can be refused, with an HTTP status. The tool did not
+run:
+
+| HTTP status | When | What to do |
+|-------------|------|------------|
+| `401` | No Bearer token, or one that is expired, revoked or not valid. The answer carries `WWW-Authenticate: Bearer` with a `resource_metadata` URL, the OAuth challenge | Sign in again through OAuth, or send a current token |
+| `403` `insufficient_scope` | The OAuth token does not carry the scope the tool needs. The `WWW-Authenticate` header's `scope` names the scope the tool needs first, then the scopes the token already holds. Nothing ran | Authorize again with every scope named, or keep the connection without that tool |
+| `408` | The gateway did not receive the whole request body in 20 seconds (`blowhorn-mcp-1014`). Nothing was sent to Cloud | Send the request again |
+| `429` | The gateway's rate limit (`blowhorn-mcp-1010`). The answer carries `Retry-After`, and nothing was sent to Cloud | Wait the seconds in `Retry-After`, then retry |
+| `502` | The gateway could not connect to Cloud (`blowhorn-mcp-1011`), or Cloud answered a redirect, which the gateway never follows (`blowhorn-mcp-1013`) | Retry after a pause, waiting longer each time |
+| `503` | Cloud could not check the token (`temporarily_unavailable`, with `Retry-After: 5`), or the gateway's rate limiter is unavailable. Nothing ran | Wait the seconds in `Retry-After` when the answer carries it, else pause, then retry |
+| `504` | Cloud did not start to answer in 20 seconds (`blowhorn-mcp-1012`) | Retry after a pause. A write may have gone through: read the item first, or repeat the create with the same `idempotencyKey` |
+
+The gateway's `blowhorn-mcp-NNNN` codes are in the
+[Error codes table](https://github.com/blowhorn-ai/blowhorn-mcp/blob/master/hosted/README.md#error-codes)
+of the gateway's own README.
+
+Or the tool ran and was refused. That is a tool error: the HTTP status
+is `200`, and the JSON-RPC result has `isError` true. Its text starts
+`Cloud answered <status>.` when Cloud refused the call, and goes on with
+Cloud's message. Its `structuredContent` carries `code`, which a client
+branches on, and `message`; a refusal adds `httpStatus`, the error code
+in `errorCode` when there is one (such as `meshery_cloud-3882`),
+`remedy`, and `retryAfterSeconds` and `retryAt` when there is a wait.
+Never retry a tool error in a loop.
+
+| `code` | When | What to do |
+|--------|------|------------|
+| `plan_required` | The organization's plan does not include what the tool needs. Nothing was done | Tell the person; see [When your plan does not include a tool](#when-your-plan-does-not-include-a-tool). Do not retry until the plan changes |
+| `insufficient_scope` | The connection was not granted the scope the tool needs, and a route found it rather than the server's own scope check (which answers HTTP `403` instead, above) | Authorize the client again with that scope; never work around it with another tool |
+| `organization_selection_required` | You belong to several organizations and named none. `choices` lists them, each with an `id`, a `name` and a `description` | Ask which one, then call again with its `id` as `organizationId` |
+| `cap_reached` | A daily or pending limit is used up: the daily cap on items created by AI apps, or the pending upload cap (`meshery_cloud-3882`) | Stop creating until `retryAt`. For uploads, complete or wait out the pending ones, and retry no sooner than 60 seconds later |
+| `rate_limited` | Too many calls to one of Cloud's routes. The daily cap on schedules created by AI apps answers this code too, with `errorCode` `meshery_cloud-3963` and `retryAt` at the next UTC midnight | Wait `retryAfterSeconds`, then retry once. For the schedule cap, stop creating schedules until `retryAt` |
+| `conflict` | Something changed since the last read: a stale `expectedFingerprint` or `expectedUpdatedAt`, or a media asset whose state does not accept the call. Nothing changed | Read again, show the person the current state, and redo the change only if it still applies |
+| `forbidden` | Your own permissions do not allow the call, such as `getEvents` with `scope` `organization` through an AI app, an `approvalPolicy` an AI app may not set, or a live engagement schedule on a plan with publish approval | Change the request, or ask an administrator of the organization |
+| `not_found` | Not found, or you are not a member of the organization named | Check the id and the `organizationId` |
+| `invalid_arguments` | The arguments do not fit the tool's `inputSchema`. The text names each problem, and Cloud was not called | Fix the arguments |
+| `invalid_request` | A value was not accepted, such as an id that is not a UUID or a `mediaAssetIds` entry that is not `ready` | Fix the request; the same call fails again |
+| `unauthorized` | The sign-in behind the call is no longer valid | Sign in again |
+| `cloud_error`, `timeout` | Cloud failed, or did not answer within 20 seconds | Retry after a pause. For a write, read the item first or reuse the `idempotencyKey` |
+| `response_too_large` | The result is larger than 2 MB | Ask for a smaller page |
+| `redirect`, `response_not_json` | Cloud answered something a tool cannot pass on | Retry later; report it if it persists |
+
+A tool name the server does not serve is a JSON-RPC error, `-32602`
+`Unknown tool.`, with HTTP status `200`.
+
+The gateway allows 60 tool calls a minute for each token and 1200
+requests a minute for each network address. Past either, it answers
+`429` with `Retry-After` set to the seconds left in the window, and the
+refused request is not sent to Cloud. A refusal from Cloud carries an
+error code in its text, such as those in the
+[upload error table](#upload-images-and-video).
+
+### When your plan does not include a tool
+
+A plan-gated tool in an organization whose plan does not include what
+it needs answers the `plan_required` tool error and does nothing. Every
+Blowhorn plan, Blowhorn Free included, includes the plan-gated tools; an
+organization on a plan of another product does not. Today the error
+says the organization's plan does not include the feature, and its
+`remedy` says to change the plan or act in an organization whose plan
+includes it. An Organization Admin or Organization Owner changes the
+plan. `getFeaturesByOrganization` lists what the plan includes.
+
+From Cloud 1.0.418, a plan miss explains itself. The error's text names
+the feature, the organization's current plan, the plans that include
+it, who can change the plan and where, and its `structuredContent`
+carries the same as `planRequirement`, so a client can say it in its
+own words:
+
+| Field | What it holds |
+|-------|---------------|
+| `featureTitle` | The feature, in words, such as "Blowhorn browser automation" |
+| `currentPlans` | The organization's current plans |
+| `eligiblePlans` | The plans that include the feature, cheapest first. Empty when no plan includes it |
+| `upgradeRoles` | Who can change the plan: an Organization Admin or Organization Owner |
+| `upgradeUrl` | The page where they change it |
+
+An AI app never changes a plan. It tells you what is missing and who
+can change it; `getEntitlementSummary`, from Cloud 1.0.418, shows what
+the plan allows and how much of it is in use.
 
 ### Upload images and video
 
 An agent can attach an image or video to a content item. The bytes go
 from the agent straight to your own Google Drive; Cloud never carries
 them. The five media tools are `getMediaAssetQuota`, `listMediaAssets`
-and `getMediaAsset` (reads) and `createMediaAsset` and
+and `getMediaAsset` (reads, `content:read`) and `createMediaAsset` and
 `completeMediaAsset` (writes, `content:write`). Only the `gdrive`
 backend is served.
 
-Before the first upload, connect Google Drive once, in a browser,
-through `GET /api/integrations/gdrive/authorize` on the same Cloud host
-you are signed in on (production and staging are different hosts, and a
-connection on one is not on the other). The agent cannot do this step
-and never signs in to Google.
+Before the first upload, connect Google Drive once, from the desktop
+app's Settings or in a browser, as in
+[Connect Google Drive](/docs/how-to/set-up/connect-google-drive/). The
+connection is on the Blowhorn account you sign in to, so an AI app
+connected to another account (a demo or staging account, for example)
+does not see it. The agent cannot do this step and never signs in to
+Google.
 
 The flow:
 
@@ -737,10 +1135,15 @@ caller):
 | Pending uploads | 10 per OAuth client and 25 per user (0 means no cap) |
 | Request rate (`media_assets`) | 10 requests per second, burst 200 |
 
-Past a pending cap, create answers `429` `meshery_cloud-3882` with
-`Retry-After: 60`. Complete or wait out the pending assets, then retry.
+Past a pending cap, create is refused with `429` `meshery_cloud-3882`.
+Complete or wait out the pending assets, and retry no sooner than 60
+seconds later.
 
-Errors (`meshery_cloud-3870` to `meshery_cloud-3882`):
+Errors (`meshery_cloud-3870` to `meshery_cloud-3882`). Through MCP each
+one arrives as a tool error, not as an HTTP status: the result has
+`isError` true and its text starts `Cloud answered <status>.`, with the
+status in the HTTP column ([Status handling](#status-handling)). No
+`Retry-After` header reaches the client:
 
 | Code | HTTP | Meaning |
 |------|------|---------|
@@ -764,9 +1167,9 @@ before any of these.
 ### Where an account is signed in
 
 `getPlatformSessions` answers "where is X @blowhorn_ai signed in?". The tool
-is read-only and needs the `connections:read` scope. When a Blowhorn desktop
-app reports the browser sign-ins it holds, the tool lists the matching ones:
-the computer (connection id, install id, host name, status and last heartbeat)
+is a Read and needs the `connections:read` scope. When a Blowhorn desktop
+app reports the browser sign-ins it holds, the tool lists the matching ones.
+It lists the computer (connection id, install id, host name, status and last heartbeat)
 and the session (platform, handle, `signed_in`, `signed_out` or `unknown`,
 when it was last verified, the Blowhorn profile and the Google Chrome profile
 that hold it).
@@ -791,10 +1194,9 @@ signed out. A session is only as fresh as its `lastVerifiedAt`, and a computer
 that is offline still shows its last report.
 
 The gateway is stateless: every MCP message is its own JSON-RPC `POST` to
-`/mcp`. Opening `/mcp` in a browser sends a `GET` without a token, so it
-answers with a JSON error, such as `Bearer token required` or
-`Method not allowed: this stateless gateway answers POST only.`, rather than a
-page. That is by design; see
+the server URL. Opening the URL in a browser shows a short page that names
+the server URL to copy. Any other `GET` without a token answers the `401`
+OAuth challenge as JSON, such as `Bearer token required`. That is by design; see
 [Opening the gateway URL in a browser](/docs/how-to/set-up/connect-mcp-client/#opening-the-gateway-url-in-a-browser).
 `GET /healthz` answers `{"ok": true, ...}` without calling Cloud, so use it to
 check that the gateway is up.
@@ -815,22 +1217,28 @@ Those targets need a checkout. With the app, run
 
 `--list-tools` prints the tool list as JSON and `--check-coverage`
 runs the same coverage check on its own, both without serving. The
-check fails, naming each offender, when an operation in the bundle has
-no tool (a hidden one counts only when opted in), when a tool whose command has a JSON result has no output
-schema, when an output schema uses a keyword the server cannot
-enforce, or when a field under a secret-named key would reject
-`"[redacted]"` and is not a boolean, null, `enum` or `const`, or marked
-`x-mcp-not-secret` (named by tool and schema path, such as
-`diagnostics_send #/properties/token_configured`). Mark a field in its
-component's source YAML under `schemas/components/`, with a one-line
-reason, then run `make schemas-bundle`. The server runs the same check
-at startup and does not start when it fails. Both
-also check the [metric catalog](#metrics) in the bundle, and refuse
-one that does not conform, as serving does. With metrics on, read
-them with `curl -s http://127.0.0.1:9465/metrics`. A tool
-call may run at most 600 seconds by default
-(`BLOWHORN_MCP_TIMEOUT`, or `--timeout`, changes that); see
-[Options and environment](#options-and-environment).
+check fails, naming each offender, when:
+
+- an operation in the bundle has no tool (a hidden one counts only when
+  opted in);
+- a tool whose command has a JSON result has no output
+  schema;
+- an output schema uses a keyword the server cannot
+  enforce;
+- or a field under a secret-named key would reject
+  `"[redacted]"` and is not a boolean, null, `enum` or `const`, or marked
+  `x-mcp-not-secret` (named by tool and schema path, such as
+  `diagnostics_send #/properties/token_configured`).
+
+Mark a field in its component's source YAML under `schemas/components/`,
+with a one-line reason, then run `make schemas-bundle`. The server runs
+the same check at startup and does not start when it fails.
+
+Both also check the [metric catalog](#metrics) in the bundle, and refuse
+one that does not conform, as serving does. With metrics on, read them
+with `curl -s http://127.0.0.1:9465/metrics`. A tool call may run at
+most 600 seconds by default (`BLOWHORN_MCP_TIMEOUT`, or `--timeout`,
+changes that); see [Options and environment](#options-and-environment).
 
 The process is also checked under a real third-party client: GitHub
 Copilot CLI 1.0.116 opened a stdio session with it on 2026-11-26,
@@ -846,16 +1254,12 @@ connect to the hosted server.
 The server is listed in the
 [official MCP Registry](https://registry.modelcontextprotocol.io/) as
 `io.github.blowhorn-ai/blowhorn`, status `active`, and its launcher is on
-npm as [`blowhorn-mcp`](https://www.npmjs.com/package/blowhorn-mcp). It is also
-in the [Gemini CLI extensions gallery](https://geminicli.com/extensions/?name=blowhorn-aiblowhorn-mcp)
-as `@blowhorn-ai/blowhorn-mcp`, built from the repository's
-`gemini-extension.json`; see
-[Gemini CLI](/docs/how-to/set-up/connect-mcp-client/#gemini-cli).
+npm as [`blowhorn-mcp`](https://www.npmjs.com/package/blowhorn-mcp).
 The registry lists versions from 0.1.1 on, and npm from 0.1.0 on. As of
-2026-11-19 the latest on npm is 1.1.0, and the registry's latest row is
-1.1.0. That registry row still lists a stdio package beside the hosted
-remote. The `server.json` in the repository lists the remote only. The
-commands below print the current versions.
+2026-12-08 the latest on npm is 1.4.1, and the registry's latest row is
+1.4.1. That registry row lists the hosted remote,
+`https://mcp.blowhorn.ai`, and no stdio package, as the `server.json`
+in the repository does. The commands below print the current versions.
 
 Version 1.0.0 is the first stable release of the launcher. It adds no
 launcher features over 0.1.4. It moves the launcher and the registry
@@ -868,10 +1272,14 @@ The listing input, `server.json`, lives in the public
 beside the source of the npm launcher. It carries the npm launcher's
 version, not the Blowhorn release's, and each registry publish pairs with
 an npm publish of the same version. Other public catalogs are not
-listed yet beyond the Gemini CLI gallery. Arcade does not list Blowhorn in its public catalog. An
+listed yet. Arcade does not list Blowhorn in its public catalog. An
 Arcade user adds the hosted URL as a Remote MCP; see
 [Arcade](/docs/how-to/set-up/connect-mcp-client/#arcade). A public Arcade
-partner or Registry listing has not been submitted.
+partner or Registry listing has not been submitted. A listing in the
+Meta Muse connector directory is planned and Blowhorn is not listed
+there yet; until then a Muse user adds the hosted URL as a custom
+connector, as in
+[Muse](/docs/how-to/set-up/connect-mcp-client/#muse).
 
 To check the listing yourself:
 

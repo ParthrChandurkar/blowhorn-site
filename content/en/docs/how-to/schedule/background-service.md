@@ -124,6 +124,7 @@ earlier runs and versions, each beginning with its own start line.
 A run that sets `BLOWHORN_USER_DATA_DIR` (a test, a packaged check, or a second
 copy of the app's data) does not register, re-register, or remove the shared
 background service. Scheduling on this computer runs from the normal install.
+
 That run also leaves `~/.zshrc`, `~/.local/bin`, the app's open-at-login item,
 the `blowhorn://` link handler and the installed app in `/Applications` alone.
 It never reads the account you signed in with in your login Keychain, and it
@@ -171,7 +172,9 @@ blowhorn service cancel
 Cancelling stops at the next safe point, never mid-post: the activity the pass was
 on returns to the queue exactly as claimed, with no retry counted, and the
 next pass takes it up again. The run ledger records the pass as cancelled,
-never failed.
+never failed. It works the same on Windows, where the background service runs
+from the sign-in task: the cancel asks that service to stop its pass, and
+quitting the app with a pass in flight offers it as **cancel and stop**.
 
 ## Related
 

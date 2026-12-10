@@ -10,21 +10,24 @@ How Blowhorn resolves what a run uses, and where its output goes.
 config show` prints each with its stored, environment, effective, and
 source values. `blowhorn config set` edits the file without rewriting
 it: comments, order, and quoting survive, and a `null` stays `null`.
+
 A file that cannot be read as YAML is reported once on stderr and read as
 empty, so `--json` output stays one JSON document; `config set` on such
 a file changes nothing and says so. A stored number written in words is
 refused by name (`config show --json` included). A key written twice keeps
 its last value, as it always has; `config set` refuses such a file (it says
 it is not valid YAML) so the edit never guesses which of the two you meant.
-The file reads as YAML 1.1 does, in both engines: `yes`, `no`, `on` and
+
+The file reads as YAML 1.1 does, in both engines. `yes`, `no`, `on` and
 `off` (in any case) are yes and no, so a text option written `off` or `yes`
 is read as that yes or no rather than as the word (quote it, `'off'`, to
-keep the word); `010` is eight, and `1e3` is text.
+keep the word). `010` is eight, and `1e3` is text.
 
 One list of words reads as on, in every yes/no option and every yes/no
 environment variable, whichever engine reads it: `1`, `true`, `yes`, `y` and
 `on`, in any case. Everything else - `0`, `false`, `no`, `off`, an
 empty value, a number such as `2`, a word it does not know - reads as off.
+
 A stored `null` is no value: `config show` reports the option's built-in,
 while the failure-report opt-out reads it as off. A variable that is on
 until you set it (`BLOWHORN_KEYCHAIN`, `BLOWHORN_ACCOUNT_PREFERENCES`) is
@@ -37,15 +40,17 @@ A merge key (`<<: *base`) brings its keys in as YAML defines it, the
 mapping's own keys winning. A number with a leading zero is read in base
 eight (`retention_days: 010` is 8 days) and `0o7` is a word, not a
 number, as they always have been; quote a number (`'010'`) to have it
-read as written. Every command reads the file the same way. `config set` changes only the key you name:
-a key under an alias (`defaults: *base`), or under a mapping an anchor
-or a merge shares with another key, is refused by name and the file is
-left as it was, because the change would reach the other key too; write
-that mapping out in full and set the key again. A text it writes is
-quoted whenever any YAML reader could take it for something else
-(`profile: '1:30'`, not a number), and a file written with CRLF line
-endings keeps them. A quiet-hours time zone must be spelt as the time
-zone database spells it (`America/New_York`, not `america/new_york`).
+read as written. Every command reads the file the same way.
+
+`config set` changes only the key you name. A key under an alias
+(`defaults: *base`), or under a mapping an anchor or a merge shares with
+another key, is refused by name and the file is left as it was, because the
+change would reach the other key too. Write that mapping out in full and
+set the key again. A text it writes is quoted whenever any YAML reader
+could take it for something else (`profile: '1:30'`, not a number), and a
+file written with CRLF line endings keeps them. A quiet-hours time zone
+must be spelt as the time zone database spells it (`America/New_York`, not
+`america/new_york`).
 
 Precedence, highest first: the CLI flag, the environment variable, the
 `.blowhorn.yaml` default, then the built-in. The file lives beside the
@@ -134,9 +139,15 @@ Any dial you set yourself beats the preset for that dial: your own `defaults.pac
 
 The concurrency rows are the values the presets carry, and they are enforced, not just reported: `blowhorn risk show` reports them, each with the layer that supplied it, and the run gates fall back to the chosen preset when no explicit value sets a key. An explicit environment or file value still beats the preset per key, and a refusal under a preset cap names the preset (for example, "your Cautious profile"). `blowhorn config show` names `risk_profile` as the source when the preset is the layer that supplied a key.
 
-Scheduled jobs on a new profile or a new computer run cautious until the warmup is done, whatever you chose -- the cautious concurrency values included. A run you start yourself is not held by the warmup, only noted; it still follows the caps, quiet hours and outreach setting of the preset you chose. When a run covers several profiles or platforms, a held one is skipped by name and the rest run. To run once anyway, add `--ignore-risk`, or choose **Do it anyway** next to a held item under Activity › History or in Posture's held back list. Logins are never retried under any preset. Choose a preset in the app on the **Posture** screen - the slider for everyone, and a grid for each platform, each profile, and one profile on one platform (the same mode also shows as a mini-slider in the menu-bar popover, which opens Posture) - or with `blowhorn risk set`; see [Which choice wins](#which-choice-wins). `blowhorn risk show` says which preset is in effect and where it comes from, and `blowhorn risk grid` lists every profile on every platform at once. For choosing between the presets in lived terms, see [Choose your rules of engagement](/docs/how-to/settings/choose-your-rules-of-engagement/).
+Scheduled jobs on a new profile or a new computer run cautious until the warmup is done, whatever you chose -- the cautious concurrency values included. A run you start yourself is not held by the warmup, only noted; it still follows the caps, quiet hours and outreach setting of the preset you chose. When a run covers several profiles or platforms, a held one is skipped by name and the rest run. To run once anyway, add `--ignore-risk`, or choose **Do it anyway** next to a held item under Activity › History or in Posture's held back list. Logins are never retried under any preset.
 
-One activity can run under its own preset: set **rules of engagement** in the activity editor, or `risk_profile=cautious` in the activity's params, and that activity runs cautious (pace, caps share, quiet hours, challenge pause) while the same profile × platform runs standard elsewhere. The activity's detail shows the preset and where it came from (`Safety on · this activity`, or `Safety on · inherits: LinkedIn × work profile`); a run report names `schedule` as the source when the activity's own value held it. A run you start by hand can override everything for that one run with `--risk-profile cautious` (before the command word, between a group word and its subcommand, or after it); an unknown value is refused before anything runs. Activities without the field behave exactly as before, and the field is refused on commands the gate does not act on (analytics, report, withdraw, reconcile) rather than accepted and ignored. The value travels on the schedule as its top-level `posture` field (meshery/schemas v1.3.114, which renamed the proposed `riskProfile` construct). For now the same value is also kept in the activity's params, so an activity keeps its preset while your Blowhorn account does not yet store the `posture` field.
+Choose a preset in the app on the **Posture** screen - the slider for everyone, and a grid for each platform, each profile, and one profile on one platform (the same mode also shows as a mini-slider in the menu-bar popover, which opens Posture) - or with `blowhorn risk set`; see [Which choice wins](#which-choice-wins). `blowhorn risk show` says which preset is in effect and where it comes from, and `blowhorn risk grid` lists every profile on every platform at once. For choosing between the presets in lived terms, see [Choose your rules of engagement](/docs/how-to/settings/choose-your-rules-of-engagement/).
+
+One activity can run under its own preset: set **rules of engagement** in the activity editor, or `risk_profile=cautious` in the activity's params, and that activity runs cautious (pace, caps share, quiet hours, challenge pause) while the same profile × platform runs standard elsewhere. The activity's detail shows the preset and where it came from (`Safety on · this activity`, or `Safety on · inherits: LinkedIn × work profile`); a run report names `schedule` as the source when the activity's own value held it.
+
+A run you start by hand can override everything for that one run with `--risk-profile cautious` (before the command word, between a group word and its subcommand, or after it); an unknown value is refused before anything runs.
+
+Activities without the field behave exactly as before, and the field is refused on commands the gate does not act on (analytics, report, withdraw, reconcile) rather than accepted and ignored. The value travels on the schedule as its top-level `posture` field (meshery/schemas v1.3.114, which renamed the proposed `riskProfile` construct). For now the same value is also kept in the activity's params, so an activity keeps its preset while your Blowhorn account does not yet store the `posture` field.
 
 ### Which choice wins
 
@@ -156,7 +167,9 @@ A Risk Profile can be chosen at several levels. For one profile on one platform,
 
 On top of every level, scheduled activity on a new profile or a new computer runs cautious for its first 14 days ([Warmup](#warmup)).
 
-A platform's choice is shared: it is written to your organization, so every computer you run Blowhorn on reads the same one, and `blowhorn risk show` and `risk grid` say "every computer". When your organization cannot keep it yet, `risk set --platform` writes it to `defaults.risk_profile_by_platform` in this computer's `.blowhorn.yaml` instead, says so (`scope: this_computer`, with the reason), and the Posture screen labels it "this computer only". The organization's choice is read before this computer's file, so when the organization already has a choice for that platform, the command also says that choice still applies on every computer. The organization's choices are written back as a whole map, so a write that cannot be guarded against another admin's change (no `ETag` on the read) or that would drop a platform this version does not know is kept on this computer the same way; a platform this version does not know is left out when the choices are read. Choosing `default` for a platform clears both. When the shared choices cannot be read, the platform level reads cautious until they can, so a run holds toward caution rather than falling through to a looser choice.
+A platform's choice is shared: it is written to your organization, so every computer you run Blowhorn on reads the same one, and `blowhorn risk show` and `risk grid` say "every computer". When your organization cannot keep it yet, `risk set --platform` writes it to `defaults.risk_profile_by_platform` in this computer's `.blowhorn.yaml` instead, says so (`scope: this_computer`, with the reason), and the Posture screen labels it "this computer only". The organization's choice is read before this computer's file, so when the organization already has a choice for that platform, the command also says that choice still applies on every computer.
+
+The organization's choices are written back as a whole map, so a write that cannot be guarded against another admin's change (no `ETag` on the read) or that would drop a platform this version does not know is kept on this computer the same way. A platform this version does not know is left out when the choices are read. Choosing `default` for a platform clears both. When the shared choices cannot be read, the platform level reads cautious until they can, so a run holds toward caution rather than falling through to a looser choice.
 
 The platforms a Risk Profile covers are LinkedIn, X, Bluesky, Reddit, Hacker News, Slack and GitHub.
 
@@ -211,7 +224,9 @@ How many times a failed scheduled job may be tried again: cautious 0, standard 0
 
 ### Warmup
 
-A new profile or a new Mac runs cautious for scheduled jobs until it has history, whatever preset was chosen, and its caps ramp over that period: from about a quarter of cautious's caps on day one to cautious's full caps by day 14. The per-preset figures in the table (14, 7, 3 days) are the values `risk show` reports for each preset; the gate that holds scheduled jobs uses cautious's 14-day window for every choice, so a brisk choice does not shorten a new profile's cautious period. A run you start yourself is not held by the warmup, only warned about, and it follows the chosen preset's caps, quiet hours and outreach. A profile idle longer than the 15-day ledger window warms up again.
+A new profile or a new Mac runs cautious for scheduled jobs until it has history, whatever preset was chosen, and its caps ramp over that period: from about a quarter of cautious's caps on day one to cautious's full caps by day 14. The per-preset figures in the table (14, 7, 3 days) are the values `risk show` reports for each preset; the gate that holds scheduled jobs uses cautious's 14-day window for every choice, so a brisk choice does not shorten a new profile's cautious period.
+
+A run you start yourself is not held by the warmup, only warned about, and it follows the chosen preset's caps, quiet hours and outreach. A profile idle longer than the 15-day ledger window warms up again.
 
 ### Concurrency
 
@@ -239,11 +254,11 @@ Short hesitations between keys (`defaults.typing_micro_pause_chance_pct`, 7 perc
 
 ### Typing mistakes
 
-Whether a typed entry may include a wrong key that is then corrected (`defaults.typing_allow_mistakes`, on), how often (`defaults.typing_mistake_rate_pct`, 3 percent), at most how many per entry (`defaults.typing_max_mistakes_per_entry`, 4), only in entries at least this long (`defaults.typing_mistake_min_text_length`, 20 keys), and the pauses around the correction (`defaults.typing_mistake_pause_min_ms` to `defaults.typing_mistake_pause_max_ms`, 80 to 350 milliseconds after the wrong key, then `defaults.typing_mistake_delay_min_ms` to `defaults.typing_mistake_delay_max_ms`, 55 to 170 milliseconds after the correction). Playwright only, for the same reason as pauses, and never on sign-in: a credential entry is typed exactly, whatever these dials say. Set the rate to 0, or mistakes off, to type with no corrections at all.
+Whether a typed entry may include a wrong key that is then corrected (`defaults.typing_allow_mistakes`, on), how often (`defaults.typing_mistake_rate_pct`, 3 percent), at most how many per entry (`defaults.typing_max_mistakes_per_entry`, 4), only in entries at least this long (`defaults.typing_mistake_min_text_length`, 20 keys), and the pauses around the correction. Those pauses are `defaults.typing_mistake_pause_min_ms` to `defaults.typing_mistake_pause_max_ms`, 80 to 350 milliseconds after the wrong key, then `defaults.typing_mistake_delay_min_ms` to `defaults.typing_mistake_delay_max_ms`, 55 to 170 milliseconds after the correction. Playwright only, for the same reason as pauses, and never on sign-in: a credential entry is typed exactly, whatever these dials say. Set the rate to 0, or mistakes off, to type with no corrections at all.
 
 ### Pointer timing
 
-How long a click stays held (`defaults.pointer_click_hold_min_ms` to `defaults.pointer_click_hold_max_ms`, 40 to 140 milliseconds), how long a key stays pressed when a driver sends press and release as two events (`defaults.pointer_key_dwell_min_ms` to `defaults.pointer_key_dwell_max_ms`, 25 to 90 milliseconds), and the pause after the pointer arrives before a click (`defaults.pointer_hover_pause_min_ms` to `defaults.pointer_hover_pause_max_ms`, 50 to 250 milliseconds). The hover pause is shared by both drivers; the hold and dwell apply where a driver sends the two events, and Playwright's own click and keyboard type keep their own gaps.
+How long a click stays held (`defaults.pointer_click_hold_min_ms` to `defaults.pointer_click_hold_max_ms`, 40 to 140 milliseconds), how long a key stays pressed when a driver sends press and release as two events (`defaults.pointer_key_dwell_min_ms` to `defaults.pointer_key_dwell_max_ms`, 25 to 90 milliseconds), and the pause after the pointer arrives before a click. That pause is `defaults.pointer_hover_pause_min_ms` to `defaults.pointer_hover_pause_max_ms`, 50 to 250 milliseconds. The hover pause is shared by both drivers; the hold and dwell apply where a driver sends the two events, and Playwright's own click and keyboard type keep their own gaps.
 
 ### Humanisation mode
 
@@ -253,7 +268,13 @@ How long a click stays held (`defaults.pointer_click_hold_min_ms` to `defaults.p
 - **The pointer** reaches a target in the time a hand takes for that distance, sometimes passes it and comes back, and rests on it for the hover band (sometimes a little longer, as if reading) before the click, drifting a pixel or two.
 - **Scrolling** to bring something into view turns the wheel in slowing steps with a pause to read between them, instead of one jump, and sometimes scrolls a little past and back. When the wheel cannot bring it (it sits in a panel of its own, or off to one side), the page's own scroll finishes the job. A click on something off screen still brings it into view in one step.
 
-`v2` also refuses, by name, an act no person could make: keys typed faster or more evenly than any hand types (a delay band of about 22 milliseconds a key or less is refused for any entry of nine keys or more, rather than typed), a pointer that jumps, or a press on a point that no longer hits what was aimed at. Nothing is typed or pressed, that item of work fails, and nothing is retried. `v2` applies to runs the Rust engine drives; leave it at `v1` unless you mean to try it.
+`v2` also refuses, by name, an act no person could make:
+
+- keys typed faster or more evenly than any hand types (a delay band of about 22 milliseconds a key or less is refused for any entry of nine keys or more, rather than typed)
+- a pointer that jumps
+- a press on a point that no longer hits what was aimed at
+
+Nothing is typed or pressed, that item of work fails, and nothing is retried. `v2` applies to runs the Rust engine drives; leave it at `v1` unless you mean to try it.
 
 ## Approval mode
 
@@ -274,38 +295,40 @@ wait, and `blowhorn content approve` still approves them.
 writes a content activity sets its `Approved?`, and actions that publish
 without an activity (`post --amplify`, `post --message`, `follow`, an
 invitation, a connection request, an acceptance, an ad-hoc `comment`, a
-confirmed `slack send`) publish as run. `agent` keeps that for a person, but holds
-an agent's work: a caller marked with `BLOWHORN_ACTOR=agent`, a scheduler
-run, or any run with no terminal attached has its activities stored
-unapproved whatever the payload asked, and its ad-hoc actions are refused
-with a sentence pointing at the queue. `all` holds every activity and
-every ad-hoc action, whoever wrote it. You at a terminal, or in the app,
-count as a person for writing activities; under `all` the app's own
-writes wait too, and approval is the separate act either way.
+confirmed `slack send`) publish as run.
 
-A schedule job that would publish on its own - a `follow`, an invitation,
-a connection request, an acceptance, a `comment` with a target and a
-message, a `post` with `amplify` - is a standing instruction to publish
-unapproved, so
-creating one is refused for the same callers: an agent under `agent`,
-anyone under `all`. So is changing what an existing one would publish,
-who it publishes as, where, or when: its command, its params, its
-profile, its platform, or its timing (Run At, Next Run At, Recurrence).
-A job that works the queue is never refused, and a job already scheduled
-is not re-judged when the mode changes: it runs as its creator's
-standing instruction.
+`agent` keeps that for a person, but holds an agent's work: a caller marked
+with `BLOWHORN_ACTOR=agent`, a scheduler run, or any run with no terminal
+attached has its activities stored unapproved whatever the payload asked,
+and its ad-hoc actions are refused with a sentence pointing at the queue.
+`all` holds every activity and every ad-hoc action, whoever wrote it. You
+at a terminal, or in the app, count as a person for writing activities;
+under `all` the app's own writes wait too, and approval is the separate act
+either way.
+
+A schedule job that would publish on its own - a `follow`, an invitation, a
+connection request, an acceptance, a `comment` with a target and a message,
+a `post` with `amplify` - is a standing instruction to publish unapproved.
+Creating one is therefore refused for the same callers: an agent under
+`agent`, anyone under `all`. So is changing what an existing one would
+publish, who it publishes as, where, or when: its command, its params, its
+profile, its platform, or its timing (Run At, Next Run At, Recurrence). A
+job that works the queue is never refused, and a job already scheduled is
+not re-judged when the mode changes: it runs as its creator's standing
+instruction.
 
 Approval mode is a guard, not a sandbox. Who counts as an agent is read
 from signals, and the signals are environment variables, set by whoever
 launches the process - so a caller that can set its own environment can
 claim to be a person, and no ordering of those claims prevents that.
+
 The one case precedence does settle is the scheduler: a tick is
 unattended, so a scheduler run counts as an agent whatever
 `BLOWHORN_ACTOR` says. The [MCP server](/docs/reference/mcp-server/) is the same: it
 sets `BLOWHORN_ACTOR=agent` on every command it runs and ignores any
 other value in its environment. `BLOWHORN_ACTOR=human` still lets a
 non-interactive human script count as the person, and is forgeable by
-exactly the caller it lets through; a proof no environment claim gives -
+exactly the caller it lets through. A proof no environment claim gives -
 the app proving itself over a channel only it holds, or a tick proven
 by its parent process - is future work, not this mode.
 
@@ -365,7 +388,7 @@ one line -- `x.post:3, x.follow:20` -- and beats the file per action.
 built-in ceiling, your value when set, and the effective (lower) number.
 
 A cap that cannot be read (a zero, a negative or fractional count, an unknown
-platform or action) never uncaps the account: scheduled jobs and hand runs
+platform or action) never uncaps the account. Scheduled jobs and hand runs
 for that platform, or for that profile when it is the `Daily Caps` attribute,
 are held with the entry named until it is fixed, and `config show` lists the
 caps as `invalid` with the reason.
@@ -375,7 +398,9 @@ caps as `invalid` with the reason.
 The daily log is a copy; the terminal streams are never dropped, piped
 or not. A line holding text that cannot be written as UTF-8 (a byte that
 was not UTF-8 in an argument, say) is written with that part escaped
-(`\udcff`), never left out. The directory resolves as `--log-dir`, then `BLOWHORN_LOG_DIR`,
+(`\udcff`), never left out.
+
+The directory resolves as `--log-dir`, then `BLOWHORN_LOG_DIR`,
 then `defaults.logs.directory`, then the checkout's `data/logs/`. That
 directory is the parent. Each signed-in account keeps its own logs under
 `accounts/<user id>` inside it (the account id, never a name or an email).
@@ -383,10 +408,13 @@ Before you are signed in, Blowhorn writes under `machine/`. History and
 failure reports show only the account that is signed in; failure reports and
 support requests are queued in that same account or computer folder. A
 `blowhorn diagnostics` command given `--log-dir <dir>` queues and reads them
-in `<dir>/failure-diagnostics` and `<dir>/support-requests` instead. The first run
-after an upgrade moves logs it can attribute into that account and keeps
-the rest under `_unattributed/`. It does not delete them. A default
-that cannot be used fails silently; a directory you named reports why.
+in `<dir>/failure-diagnostics` and `<dir>/support-requests` instead.
+
+The first run after an upgrade moves logs it can attribute into that
+account and keeps the rest under `_unattributed/`. It does not delete them.
+A default that cannot be used fails silently; a directory you named reports
+why.
+
 Only files the retention pass recognizes by name are ever deleted:
 daily logs past their days (30 by default), and the three dateless
 capture files rolling past their size bound. Per-job logs, the ledger,

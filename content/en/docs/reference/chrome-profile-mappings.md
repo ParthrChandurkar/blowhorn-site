@@ -56,7 +56,9 @@ of its entry, so an email address is never sent in its place.
 Some mappings cannot be sent at all: a Chrome folder name that contains `/`,
 `\`, `:`, `@` or a control character (DEL included), is `.` or `..`, or is only
 spaces; a profile with no id that can be sent; the same mapping twice; more
-than 64 mappings. The list replaces your account's whole list, so sending the
+than 64 mappings.
+
+The list replaces your account's whole list, so sending the
 rest would remove those from your account, and a later sign-in would then
 remove them from this computer too. So while this computer holds one, nothing
 is sent: not the list, and not the sign-ins either. One `Blowhorn:` line on
@@ -120,17 +122,19 @@ with `blowhorn chrome unmap` is a change, so it wins over an older list.
 
 A rebuilt mapping takes the Chrome profile's name and account from this
 computer's Chrome. It is not rebuilt when Chrome here no longer has that
-profile, when Chrome now names it differently than the list did, when the
-list does not name the Chrome profile at all, or when another Blowhorn profile already has that Chrome profile here.
-A mapping whose Blowhorn profile is gone is no longer registered, so it is
-named in a `Blowhorn:` line and dropped, and it never holds the rest. Every
-other one not rebuilt is named in a `Blowhorn:` line. When any of those cannot
-be rebuilt, the whole read-back is held: the mapping file here is left exactly
-as it was (or absent), and no list and no sign-ins are sent, at that sign-in or
-the next, so your account keeps its copy. Open Chrome so the profile exists,
-or map or unmap here with `blowhorn chrome map` and `blowhorn chrome unmap`.
-A rebuilt mapping is for the platforms the list named,
-or the profile's default when it named none.
+profile, when Chrome now names it differently than the list did, when the list
+does not name the Chrome profile at all, or when another Blowhorn profile
+already has that Chrome profile here. A mapping whose Blowhorn profile is gone
+is no longer registered, so it is named in a `Blowhorn:` line and dropped, and
+it never holds the rest. Every other one not rebuilt is named in a `Blowhorn:`
+line.
+
+When any of those cannot be rebuilt, the whole read-back is held: the mapping
+file here is left exactly as it was (or absent), and no list and no sign-ins
+are sent, at that sign-in or the next, so your account keeps its copy. Open
+Chrome so the profile exists, or map or unmap here with `blowhorn chrome map`
+and `blowhorn chrome unmap`. A rebuilt mapping is for the platforms the list
+named, or the profile's default when it named none.
 
 Mappings are compared by Blowhorn profile, Chrome profile and platforms. A
 Blowhorn profile renamed, or a Chrome profile Chrome now names differently, is

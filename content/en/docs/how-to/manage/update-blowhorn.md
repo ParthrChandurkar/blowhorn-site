@@ -65,7 +65,9 @@ step is named as it happens:
    rewritten only if they are out of date. Nothing else changes: Chrome is not
    opened, and your Chrome profiles, other apps' hosts, sign-in and Blowhorn
    settings are left alone. If you installed `blowhorn-axi` globally, it is
-   updated too. Blowhorn also checks the Chrome extension's version against
+   updated too.
+
+   Blowhorn also checks the Chrome extension's version against
    the new one: if Chrome has not pulled the matching extension yet, the
    update still goes ahead, and the Service screen says so, with how to
    update the extension. A behind extension still runs. Only a check that
@@ -77,12 +79,13 @@ step is named as it happens:
    never the old version's; the new version registers the service against
    itself as soon as it opens. A scheduled pass the old version started
    finishes on its own, and the new service waits for it before it starts
-   its next one, so the service is never left off while that pass runs. If
-   the update cannot relaunch, the current version stays open and registers
-   the service again. If Blowhorn
-   asks what to do about work in progress before it closes and you choose
-   **stay open**, the new version stays installed and opens the next time you
-   start Blowhorn, or when you press **update** again.
+   its next one, so the service is never left off while that pass runs.
+
+   If the update cannot relaunch, the current version stays open and
+   registers the service again. If Blowhorn asks what to do about work in
+   progress before it closes and you choose **stay open**, the new version
+   stays installed and opens the next time you start Blowhorn, or when you
+   press **update** again.
 
 Installing and finishing setup have no bytes to count, so the bar
 sweeps and Blowhorn says how long the step usually takes, for example

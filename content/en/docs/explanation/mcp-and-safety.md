@@ -5,17 +5,19 @@ weight: 292
 ---
 
 An AI assistant that connects to Blowhorn over MCP gets no powers of
-its own. The hosted server at `https://mcp.blowhorn.ai` serves
-23 tools at Cloud 1.0.415: 13 read tools and 10 write tools. The writes
-add or change content in your queue, create or change schedules, pause
-or stop an organization's scheduled work, or upload an image or video
-through your Google Drive. They do not publish, approve or run
-anything:
-your desktop app posts what they write, on your own schedule. Writes
-you make in the app,
-or through the CLI, keep the rules below. This page explains how those
-pieces fit together. The
-setup steps are in [Connect an AI assistant over
+its own. The hosted server at `https://mcp.blowhorn.ai` serves 37 tools
+at Cloud 1.0.416 and later: 27 reads and ten writes. The reads show
+your queue, profiles, connections, schedules, approval requests and
+activity. The writes add or change content in your queue, create or
+change schedules, pause or stop an organization's scheduled work, or
+upload an image or video through your Google Drive.
+
+None of them
+publishes, approves or runs anything on demand, and none reads a
+secret: your desktop app posts what they write, on your own schedule.
+Writes you make in the app, or through the CLI, keep the rules below.
+This page explains how those pieces fit together. The setup steps are
+in [Connect an AI assistant over
 MCP](/docs/how-to/set-up/connect-mcp-client/), and the exact rules are
 in the [MCP server reference](/docs/reference/mcp-server/).
 
@@ -24,9 +26,8 @@ in the [MCP server reference](/docs/reference/mcp-server/).
 The desktop app's process holds no Blowhorn logic of its own. When it
 runs a tool, it runs the matching `blowhorn` command on your computer
 and hands back what it printed. The hosted server does not do that:
-it serves 23 tools at Cloud 1.0.415, 13 reads and 10 writes that add or
-change content and schedules and never publish, approve or run
-anything. There is one
+its tools read and write your Blowhorn account directly, as described
+[below](#the-hosted-server). There is one
 tool per command on the desktop process, built
 from the same command descriptions the CLI reference is built from,
 except a few that are hidden by default (see below). A new command
@@ -54,10 +55,11 @@ on the record it just acted on, such as marking a content item as
 posted, does not count as changing what already exists. A
 destructive tool may change or remove something that is already
 there: it edits, overwrites, deletes, unfollows, pauses or stops.
-Where a command could do either, it counts as destructive. A client
-may ask you only before a destructive call, so keep in mind that an
-additive call still reaches the outside world: a post is new, and it
-is also public.
+Where a command could do either, it counts as destructive.
+
+A client may ask you only before a destructive call, so keep in mind
+that an additive call still reaches the outside world: a post is new,
+and it is also public.
 
 Hints are advice to the client. Many clients use them to decide when
 to ask you before a call. The rules below are what Blowhorn itself
@@ -108,8 +110,9 @@ every post before it goes out, use the approval mode and the queue on a
 plan that includes it, not a confirmed call.
 
 Under approval mode `off`, which is every run's mode until your plan
-includes approval before publishing, nothing waits. An assistant's
-confirmed writes keep the approval it sets, and a confirmed action
+includes approval before publishing, no approval step holds a ready
+item. An assistant's confirmed writes keep the approval it sets (an
+item stays a draft unless marked ready), and a confirmed action
 publishes. Until then, leave calls unconfirmed (they run as dry runs)
 and confirm only what you have read.
 
@@ -130,43 +133,66 @@ an argument can itself be a secret.
 Clients connect to the hosted server at `https://mcp.blowhorn.ai`
 (Streamable HTTP). The steps are in [Connect an AI assistant over
 MCP](/docs/how-to/set-up/connect-mcp-client/). Sign-in is OAuth 2.1 with
-dynamic client registration and PKCE, or a Bearer Cloud API token.
-Cloud 1.0.415 serves 23 tools through it. Thirteen
-reads: `listContentItems`, `getContentItem`, `getEvents`,
-`getConnections`, `getPlatformSessions`, `listSchedules`,
-`getScheduleById`, `getMediaAssetQuota`, `listMediaAssets`,
-`getMediaAsset`, `getChromeProfileMappings`, `getOrgSchedulePause` and
-`getOrgScheduleStop`. Ten writes: `insertContentItem`,
-`updateContentItem`, `updateContentItemFields`, `retractContentItem`,
-`createMediaAsset`, `completeMediaAsset`, `createSchedule`,
-`updateSchedule`, `updateOrgSchedulePause` and
-`updateOrgScheduleStop`. Newer Cloud versions add more tools; `tools/list` shows the current set.
-The content and media writes need the `content:write` scope, the
-schedule writes `createSchedule` and `updateSchedule` need
-`schedule:write`, and `updateOrgSchedulePause` and
-`updateOrgScheduleStop` need `controls:write`. Approval before publishing is a plan feature
-(see [Pricing](https://blowhorn.ai/pricing)), and no plan includes it
-yet. Your desktop app posts an item only when two gates agree: it is
-marked ready, and your account does not hold it for approval. Until
-your plan includes approval, an AI app's write is never held, so an
-item it marks ready is posted on your own schedule and one it leaves
-unmarked waits as a draft for you: the app still does the posting, and
-the hosted server has no tool that publishes, approves or runs anything.
-Its schedule tools can create or change schedules and pause or stop an
-organization's scheduled work. Once your plan includes approval, what an AI app writes is
-held until a person approves it, even when the app marked it ready.
+dynamic client registration and PKCE, or a Bearer API token. The
+[MCP server reference](/docs/reference/mcp-server/#the-hosted-gateway)
+lists each tool with its classification, scope and inputs, and the
+tools the next Cloud release adds. Every call, read or write, is
+recorded as an event in your Blowhorn activity.
 
-What holds the hosted writes is not an approval step. A token without
-`content:write` is refused with `403 insufficient_scope`. Each
-organization has a daily cap on items created by AI apps, and a create
-past it answers `429`. Send an `idempotencyKey`
-argument on `insertContentItem` so a retry is safe. Send `expectedFingerprint`
-from the latest read on `updateContentItem`; a stale value answers 409
-and changes nothing. Those hosted writes do not use the dry-run and
-confirm path above, so read a draft with the assistant before you let
-it write, and grant `content:write` only to an AI app you trust to add
-to your queue. Pausing your schedule in the app stops what it wrote
-from going out.
+The hosted server has no dry run. What keeps you in control there is
+this:
+
+- **Each tool needs its own scope.** The client asks for scopes when
+  you sign in, and Blowhorn's consent screen shows one line for each,
+  such as "Read your content and uploaded media" or "Create, change and
+  cancel your schedules, never delete them". A connection granted only
+  read scopes can never write, and a tool whose scope is missing is
+  refused with `403 insufficient_scope`. A scope never adds a
+  permission you lack, and some permissions no scope carries, such as
+  deciding an approval or deleting a schedule. A Bearer API token acts
+  with your own permissions.
+- **AI apps never approve their own work.** No tool approves or denies
+  a request or lifts an approval hold, and Blowhorn refuses an AI app's
+  sign-in on those routes. An assistant can read what waits
+  (`listRequests`, `getRequest`), never decide it.
+- **AI apps never read a secret.** No tool returns a password, token,
+  cookie or credential, and none lists or changes your API tokens or
+  platform credentials. Values under secret-named keys are redacted
+  before a result leaves.
+- **Two gates decide what posts.** Your desktop app posts an item only
+  when it is marked ready and nothing holds it for approval. Whether an
+  AI app's write is held follows your plan: approval before publishing
+  is a plan feature (see [Pricing](https://blowhorn.ai/pricing)), and
+  no plan includes it yet. Until your plan includes it, an AI app's
+  write is never held, so an item it marks ready is posted on your own
+  schedule and one it leaves unmarked waits as a draft for you. Once
+  your plan includes it, everything an AI app writes is held until a
+  person approves it in the app's **Held for approval** list, even when
+  the app marked it ready.
+
+  The app also cannot then arm a schedule
+  that acts on a platform by itself (a follow, an invitation, a
+  connection request, an acceptance, a comment that carries its
+  message, or a post set to amplify), except as a dry run. See
+  [Approve posts an AI app wrote](/docs/how-to/publish/approve-ai-app-posts/).
+- **Sensitive writes are labeled.** Taking an item back out of the
+  queue, cancelling a schedule and stopping all scheduled work can end
+  something a person set up. They carry the MCP destructive hint, so a
+  careful client asks you before each one.
+- **Some tools need your plan.** The content, upload and approval tools
+  need a Blowhorn plan. Without one, the call is refused with
+  `plan_required` and does nothing; the refusal says what the plan
+  lacks and that an organization admin or owner can change it.
+- **Limits hold every AI app.** Each organization has a daily cap on
+  items and another on schedules created by AI apps (the reference
+  lists the [tool error each answers](/docs/reference/mcp-server/#status-handling)). An edit must name
+  the version it read (`expectedFingerprint` or `expectedUpdatedAt`), so
+  a stale edit changes nothing, and a retry with the same
+  `idempotencyKey` creates nothing twice.
+
+Read a draft with the assistant before you let it write, and grant
+`content:write` only to an AI app you trust to add to your queue.
+Pausing your schedule in the app stops what it wrote from going out.
 
 The desktop app also ships a process that runs on your computer over
 stdio. That process is not the way to connect a client. Approvals for

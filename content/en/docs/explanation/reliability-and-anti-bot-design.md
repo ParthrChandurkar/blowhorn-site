@@ -15,28 +15,26 @@ Typing arrives keystroke by keystroke, and how the gaps between keys
 are shaped depends on the path. Where Blowhorn types through the
 page's own keyboard, each entry follows a plan: a computed delay
 between keys, short hesitations, a longer pause every so often, and
-an occasional typo typed and corrected. Through the Chrome
-extension, the default driver, typing is one character per message
-with a shaped delay between characters: each gap is drawn from a
-right-skewed distribution around the computed delay and stretches
-after a word or a sentence ends. The extension path does not insert
-the plan's extra pauses and does not type-and-correct typos. In
-background mode those same per-character messages are sent as real
-input through the browser's debugger, on that same cadence, and the
-field is read back afterwards; in classic mode the extension writes
-each character into the field directly, which is why the flows that
-read a page's own input handling (X posting and sign-in among them)
-only run in background mode. Actions
-are separated by random pauses of a few seconds, scaled by the run's
-pace. `--pace` sets it: `fast`, `normal`, `slow`,
-or a numeric multiplier, resolved from the flag, then the environment,
-then the defaults file. A long unattended run earns the slow pace; a
-failure never earns a retry click.
+an occasional typo typed and corrected.
+
+Through the Chrome extension, the default driver, typing is one character per message with a
+shaped delay between characters: each gap is drawn from a right-skewed distribution around
+the computed delay and stretches after a word or a sentence ends. The extension path does not
+insert the plan's extra pauses and does not type-and-correct typos. In background mode those
+same per-character messages are sent as real input through the browser's debugger, on that
+same cadence, and the field is read back afterwards. In classic mode the extension writes
+each character into the field directly, which is why the flows that read a page's own input
+handling (X posting and sign-in among them) only run in background mode.
+
+Actions are separated by random pauses of a few seconds, scaled by the run's pace. `--pace`
+sets it: `fast`, `normal`, `slow`, or a numeric multiplier, resolved from the flag, then the
+environment, then the defaults file. A long unattended run earns the slow pace; a failure
+never earns a retry click.
 
 That pace can also come from your rules of engagement: Safety on,
 Weapons tight or Weapons free (stored as `cautious`, `standard` and
 `brisk`) set pace, spacing, caps, quiet hours, outreach, the pause
-after a sign-in challenge and how much runs at once, together, so you
+after a sign-in challenge and how much runs at once, together. That way you
 do not have to set each dial by hand. Safety on is the slowest and
 most guarded, Weapons free the fastest and least guarded, Weapons tight
 the default in between. See [You're in control](/docs/explanation/youre-in-control/#your-rules-of-engagement)
@@ -45,9 +43,9 @@ for the rules of engagement among every safety control, and the
 for what each preset sets, dial by dial.
 
 Clicks and scrolls are plainer than the typing, and this page will
-not dress them up: a click moves the pointer straight to a point
+not dress them up. A click moves the pointer straight to a point
 that varies inside the target, presses, holds briefly and releases,
-with no curved path across the screen, and a scroll is a single
+with no curved path across the screen. A scroll is a single
 wheel movement of the full amount asked for, never a series of
 smaller ticks. The pacing here is about timing, not about imitating
 the path a hand takes.

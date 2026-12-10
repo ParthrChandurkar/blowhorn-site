@@ -80,6 +80,7 @@ this computer runs scheduled work and **Off duty** while it is held. The
 switch's position and colour say which, and a click changes it. ⌘⇧P does the
 same, and so does the **On duty** item in the Scheduler menu. It takes one click
 and no reason. Home's Fleet card shows the same switch on this computer's row.
+
 While this computer is off duty, the app also skips its session probe, so
 it opens no browser at all. The popover shows its Off duty board in place
 of NEXT UP: what holds this computer, and the items waiting until you reenlist.
@@ -108,12 +109,13 @@ touches your account. In the app every scope is one duty switch, reading
   takes leave with the reason you typed, and **Skip** takes leave with no reason.
   Escape closes the reason and takes nothing. Clicking away keeps it open and
   takes nothing either. If the leave cannot be written, the reason stays put so
-  you can press Save or Skip again. While the fleet is off duty,
-  the card names who took it off duty by their photo and first name (the photo
-  opens their public profile), shows the reason in quotes when one was given,
-  and a Since line with the full date and time on hover; when the account that
-  took leave cannot be named, it says "someone on your team". Each computer's
-  switch is held until the fleet is back on duty.
+  you can press Save or Skip again.
+
+  While the fleet is off duty, the card names who took it off duty by their
+  photo and first name (the photo opens their public profile), shows the reason
+  in quotes when one was given, and a Since line with the full date and time on
+  hover. When the account that took leave cannot be named, it says "someone on
+  your team". Each computer's switch is held until the fleet is back on duty.
 - **This order** (`--activity N`) - the duty switch on the item's row in the
   Routines list or on its calendar chip, reading **On duty** or **Off duty**,
   and the same hold in the item's details as **On watch** or **Off watch**.
@@ -156,16 +158,19 @@ The window may wrap midnight, as `22:00-07:00` does, and is read in
 the database's spelling, so `TZ=america/new_york` is `America/New_York`),
 otherwise the zone `/etc/localtime` links to, and otherwise the current
 offset labeled `local time (ABBR)`. A zone you set yourself still has to
-be the database's exact spelling. In the app, the
-same two fields sit under Settings, in the defaults card's quiet hours
-group; clearing the window there turns quiet hours off. While a window is
-in force and this computer is off duty, the menu-bar popover's Off duty
-board says so - `quiet until 07:00`, the window's end. An activity due inside the window is not claimed and not failed: it
-stays due and runs on the first pass after the window ends, the way a
-paused activity carries forward.
-`blowhorn schedule list` marks it `held (quiet hours)` with the window and
-the hour it lifts, and `blowhorn schedule why N` names quiet hours as the
-reason. Nothing is stored; the hold is computed from the clock on every pass.
+be the database's exact spelling.
+
+In the app, the same two fields sit under Settings, in the defaults card's quiet
+hours group; clearing the window there turns quiet hours off. While a window is
+in force and this computer is off duty, the menu-bar popover's Off duty board
+says so - `quiet until 07:00`, the window's end.
+
+An activity due inside the window is not claimed and not failed: it stays due
+and runs on the first pass after the window ends, the way a paused activity
+carries forward. `blowhorn schedule list` marks it `held (quiet hours)` with the
+window and the hour it lifts, and `blowhorn schedule why N` names quiet hours as
+the reason. Nothing is stored; the hold is computed from the clock on every
+pass.
 
 A profile whose audience keeps different hours carries its own: set its
 **Quiet Hours** and **Quiet Hours Time Zone** settings and they win over the

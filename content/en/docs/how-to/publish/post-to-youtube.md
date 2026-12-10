@@ -122,7 +122,9 @@ Studio opens, not shortened. `<` and `>` are refused in both.
 Once the file is attached, Studio has already saved the upload as
 private, including during a dry fire through Google Chrome or a walk
 that later stops. Delete that draft in YouTube Studio if you do not want
-it. Blowhorn records that leftover draft for the row on this computer.
+it.
+
+Blowhorn records that leftover draft for the row on this computer.
 A later post of the same row (the same file, channel, title, description
 and visibility) is held, and the file is not attached again. The run
 summary for that hold says "held (Studio draft to resolve)". A hold for
@@ -150,14 +152,15 @@ been live-verified, the same row is sent as a resumable upload under
 your own OAuth client. The file goes in chunks (8 MiB by default, in
 256 KiB units). If the connection drops, the next run of the same row
 (same file, channel and metadata) resumes from the last byte YouTube
-confirmed, never from a byte it did not. After six failures in a row
-with no progress (with exponential backoff capped at 64 seconds), the
-row is held and the session is kept for the next run. If the last chunk
-went out and nothing could be read after it, the activity is recorded as
-sent, outcome not read, and is not blindly retried. A quota,
-`uploadLimitExceeded`, rate-limit or 429 answer holds the row instead of
-failing it, and stops further Data API work for the rest of the run.
-This path has not been live-checked.
+confirmed, never from a byte it did not.
+
+After six failures in a row with no progress (with exponential backoff
+capped at 64 seconds), the row is held and the session is kept for the
+next run. If the last chunk went out and nothing could be read after it,
+the activity is recorded as sent, outcome not read, and is not blindly
+retried. A quota, `uploadLimitExceeded`, rate-limit or 429 answer holds
+the row instead of failing it, and stops further Data API work for the
+rest of the run. This path has not been live-checked.
 
 On the Data API path no Visibility page is walked. The visibility is
 sent with the upload and read back from YouTube's answer; a different
@@ -295,20 +298,23 @@ recorded as done.
 Each profile may send 10 comments, 10 replies and 20 likes a day, and
 may publish 2 Posts-tab posts and make 5 subscribes. Those ceilings are
 Blowhorn's own. YouTube publishes no daily count for any of them (read
-2026-11-24; the pages are on the
-[YouTube reference](/docs/reference/platforms/youtube/#per-profile-daily-ceilings)).
+2026-11-24; the pages are on the [YouTube
+reference](/docs/reference/platforms/youtube/#per-profile-daily-ceilings)).
 They are not the Risk Profile ceilings Posture uses, and they are not
-the Data API project quota. A dry run counts its planned rows against
-those ceilings for the rest of the same run, so it holds what the real
-run would; it does not stamp the activity. With a Data API consent
-these go through the API; without one they go through the signed-in
-watch page. A Data API quota, rate-limit or 429 answer holds the row
-and stops further API work for the rest of the run. The project's quota
-budget is shared by every profile in the run, because the quota belongs
-to your API project, not to one profile. Posture does not set that
-budget. Set `BLOWHORN_YOUTUBE_API_QUOTA_COSTS` and
-`BLOWHORN_YOUTUBE_API_DAILY_UNITS` if you want a count before the API
-answers. Google gives `videos.insert` its own bucket of 100 calls a
+the Data API project quota.
+
+A dry run counts its planned rows against those ceilings for the rest of
+the same run, so it holds what the real run would; it does not stamp the
+activity. With a Data API consent these go through the API; without one
+they go through the signed-in watch page. A Data API quota, rate-limit
+or 429 answer holds the row and stops further API work for the rest of
+the run.
+
+The project's quota budget is shared by every profile in the run,
+because the quota belongs to your API project, not to one profile.
+Posture does not set that budget. Set `BLOWHORN_YOUTUBE_API_QUOTA_COSTS`
+and `BLOWHORN_YOUTUBE_API_DAILY_UNITS` if you want a count before the
+API answers. Google gives `videos.insert` its own bucket of 100 calls a
 day, separate from the 10,000 units for other methods (quota calculator,
 read 2026-11-24). Blowhorn's configured unit pool does not split that
 bucket out, and it does not hard-code either number.

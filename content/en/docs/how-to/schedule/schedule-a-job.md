@@ -15,22 +15,23 @@ Open **Activity** in the rail and switch to its **Routines** view. It opens on a
 day in the month opens that day, and the day view becomes the one it
 remembers.
 
-To add one, press the round **+** button in the lower right (or ⌘N) and
-under When to march choose **Repeat it?** and a standing order, or click a free time
-in the day or week calendar to start one at that time. A standing order opens the
-routine editor on the profiles you picked, and runs on one platform, so pick only
-one under Dispatch to. (The rest of that
-window, New order, queues a one-off post or runs an action such as an invite
-once; see
-[Use the desktop app](/docs/reference/use-the-desktop-app/#new-order).) The routine editor has the
-command, the browser route, and the exact call, for a case those choices do not
-cover. A command that only runs in one place, such as accept on LinkedIn, can
-only be saved for that place. One you saved on "all" before keeps running there.
-When you edit it, the editor picks that place for you and says so, and saving
-stores it. `blowhorn schedule upsert` does the same when your change names no
-platform, and prints one line saying it did. Before you save it, **Dry fire** in
-the editor rehearses the routine as you have it and stops before acting, so
-nothing is sent or changed.
+To add one, press the round **+** button in the lower right (or ⌘N) and under When to
+march choose **Repeat it?** and a standing order, or click a free time in the day or
+week calendar to start one at that time. A standing order opens the routine editor on
+the profiles you picked, and runs on one platform, so pick only one under Dispatch to.
+(The rest of that window, New order, queues a one-off post or runs an action such as an
+invite once; see [Use the desktop
+app](/docs/reference/use-the-desktop-app/#new-order).)
+
+The routine editor has the command, the browser route, and the exact call, for a case
+those choices do not cover. A command that only runs in one place, such as accept on
+LinkedIn, can only be saved for that place. One you saved on "all" before keeps running
+there. When you edit it, the editor picks that place for you and says so, and saving
+stores it. `blowhorn schedule upsert` does the same when your change names no platform,
+and prints one line saying it did.
+
+Before you save it, **Dry fire** in the editor rehearses the routine as you have it and
+stops before acting, so nothing is sent or changed.
 
 To move a job, drag its next time to another time. Only the next one moves, and
 only to a time still ahead; the dashed times after it follow on their own. From
@@ -54,7 +55,9 @@ each starter routine with its character, what it does and when it runs. Tick the
 you want, then add them. A starter routine can be ticked only once the platform it needs
 is connected to its profile; until then it says which connection to make. Starter
 routines are added to what you have, and they never replace or edit routines you
-already set up. A starter routine that was added is greyed out for the rest of that
+already set up.
+
+A starter routine that was added is greyed out for the rest of that
 visit, so adding again never makes a second copy; if an add stops partway, the ones
 that landed stay added and the rest can be ticked again. Once you have routines, the
 "add sample routines…" button stays in the Routines header, so you can add starter
@@ -74,6 +77,9 @@ List what is scheduled and whether each activity is due:
 ```bash
 blowhorn schedule list
 blowhorn schedule list --due-only
+
+# The first 50 activities. With --json the answer says whether more remain.
+blowhorn schedule list --limit 50 --json
 ```
 
 Check every activity against the supported schema before it costs you a pass:

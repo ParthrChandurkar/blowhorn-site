@@ -27,27 +27,32 @@ that profile uses, which is the Chrome profile mapped for YouTube, else the
 profile's only one, else its default. When a profile has several Chrome
 profiles and none of those picks one, or the one they pick is no longer
 in Google Chrome (a deleted Chrome profile), no Chrome profile has the
-button. Each says so in plain words ("Choose which Chrome profile to use for
+button.
+
+Each says so in plain words ("Choose which Chrome profile to use for
 YouTube", or "The Chrome profile this person used for YouTube is no longer in
 Chrome. Pick another.") and offers **Use this Chrome profile**, which chooses it
-for YouTube (see [Google Chrome](/docs/reference/chrome/)). A profile with no Chrome profile
-on this computer at all reads "This person isn't set up to use a Chrome profile
-on this computer yet." and offers **Choose a Chrome profile**, which takes you to
-the list of Chrome profiles on the same tab. When the one they pick has been
-renamed or signed in to another account since it was linked, that Chrome profile
-reads "This Chrome profile changed since it was linked." and offers **Confirm**
-instead of the button. The desktop app never asks you to run a command.
+for YouTube (see [Google Chrome](/docs/reference/chrome/)).
+
+A profile with no Chrome profile on this computer at all reads "This person
+isn't set up to use a Chrome profile on this computer yet." and offers
+**Choose a Chrome profile**, which takes you to the list of Chrome profiles
+on the same tab. When the one they pick has been renamed or signed in to
+another account since it was linked, that Chrome profile reads "This Chrome
+profile changed since it was linked." and offers **Confirm** instead of the
+button. The desktop app never asks you to run a command.
 
 A profile can post to YouTube once it has `YT_CHANNEL_URL` in its credential,
 set to the channel's address by ID (`https://www.youtube.com/channel/UC...`,
 shown at youtube.com/account_advanced). In the desktop app it is the
 **Channel address** field on the same **YouTube** row of the profile's
-**Browser** tab; once it is set, the profile's **Accounts** tab lists
-YouTube by its channel ID, with **Channel set** (nothing checks a YouTube
-sign-in from there), and choosing that row opens the field to change it.
-From Terminal it is
-`blowhorn profile set <profile> YT_CHANNEL_URL=https://www.youtube.com/channel/UC...`
-([Connect platform accounts](/docs/how-to/set-up/platform-accounts/)).
+**Browser** tab. Once it is set, the profile's **Accounts** tab lists YouTube
+by its channel ID, with **Channel set** (nothing checks a YouTube sign-in
+from there), and choosing that row opens the field to change it. From
+Terminal it is `blowhorn profile set <profile>
+YT_CHANNEL_URL=https://www.youtube.com/channel/UC...` ([Connect platform
+accounts](/docs/how-to/set-up/platform-accounts/)).
+
 A handle address (`/@name`) is refused by both, with the reason and nothing
 saved, because Blowhorn never guesses which channel a handle means. A handle
 address saved before that refusal reads **Needs channel ID** on **Accounts**,
@@ -82,10 +87,13 @@ Worked examples for each activity are in
   activity's `Video URL`, `Title` and `Message Text` (the description).
   Blowhorn walks YouTube Studio's upload dialog: Details, Video elements,
   Checks and Visibility. It answers "made for kids" with No, and stops if
-  Studio Checks reports a problem, with nothing published. The channel is
-  checked when the upload page shows, once Details opens, and again just
-  before the final click; a mismatch stops the activity with nothing
-  published. Visibility is chosen explicitly and verified before that
+  Studio Checks reports a problem, with nothing published.
+
+  The channel is checked when the upload page shows, once Details opens, and
+  again just before the final click; a mismatch stops the activity with
+  nothing published.
+
+  Visibility is chosen explicitly and verified before that
   click: Blowhorn selects the row's setting, reads it back, and clicks
   only when the final button reads Save (private or unlisted) or Publish
   (public). If the button does not match, the click is refused. Nothing
@@ -98,14 +106,16 @@ Worked examples for each activity are in
   default), `unlisted` or `public`. Any other value is refused. Through
   the Data API, the visibility is read back from YouTube's answer after
   the upload and a different one is reported, not undone; see the Data
-  API upload below. **Short**
-  set to `yes` marks a Short; the video must be 3 minutes or less and
-  vertical or square (not wider than it is tall). That length and shape
-  are measured only once the file is on disk, so a plan-only
-  `--dry-run` (which opens no browser) does not catch a Short that is too long or too wide. A live
-  run, or a Google Chrome dry fire that downloads the file, refuses it
-  before Studio's dialog proceeds (or, on the Data API path, before any
-  byte is sent). See [YouTube settings](/docs/reference/content-queue/#youtube-settings).
+  API upload below.
+
+  **Short** set to `yes` marks a Short; the video must be 3 minutes or less
+  and vertical or square (not wider than it is tall). That length and shape
+  are measured only once the file is on disk, so a plan-only `--dry-run`
+  (which opens no browser) does not catch a Short that is too long or too
+  wide. A live run, or a Google Chrome dry fire that downloads the file,
+  refuses it before Studio's dialog proceeds (or, on the Data API path,
+  before any byte is sent). See [YouTube
+  settings](/docs/reference/content-queue/#youtube-settings).
 - **Comments, replies and likes.** `Comment on` set to a video address is a
   comment, and set to a comment's address (its `&lc=` link) is a reply.
   `Amplify` set to a video address with no `Message Text` is a like.
@@ -126,12 +136,15 @@ Worked examples for each activity are in
   channel's and videos' figures through the YouTube Analytics and Data APIs, using the
   profile's own OAuth consent (its `YT_OAUTH_*` keys; see
   [The Data API consent](#the-data-api-consent)). These are read-only
-  metrics: Blowhorn never writes or changes figures on YouTube. A profile
-  without a consent is skipped. `--platform all` reads YouTube for every
-  profile with a YouTube credential and leaves the others out; naming
-  `--platform youtube` for a profile with no credential says what is
-  missing. How long figures are kept, and what happens when you take the
-  consent back, is in [How long YouTube figures are kept](#how-long-youtube-figures-are-kept).
+  metrics: Blowhorn never writes or changes figures on YouTube.
+
+  A profile without a consent is skipped. `--platform all` reads YouTube for
+  every profile with a YouTube credential and leaves the others out; naming
+  `--platform youtube` for a profile with no credential says what is missing.
+  How long figures are kept, and what happens when you take the consent back,
+  is in [How long YouTube figures are
+  kept](#how-long-youtube-figures-are-kept).
+
   With that consent in place, uploads, comments, replies and likes go
   through the Data API too, instead of Google Chrome; uploads on that
   path are experimental and have not been live-verified. A failure on
@@ -249,19 +262,20 @@ prints the plan: nothing is sent and no draft is left. A dry run does not
 spend the Data API project's unit budget, because nothing is sent.
 
 Through the Data API, an upload is experimental and has not been
-live-verified. It is a resumable upload under your own OAuth client. The file is sent in chunks (8 MiB by default, in 256 KiB
-units). A dropped connection is resumed on the next run of the same row
-(same file, channel and metadata) from the last byte YouTube confirmed,
-never from a byte it did not. After six failures in a row with no
-progress, with exponential backoff capped at 64 seconds, the row is held
-and the session is kept. Set `BLOWHORN_YOUTUBE_UPLOAD_MAX_ATTEMPTS` and
-`BLOWHORN_YOUTUBE_UPLOAD_MAX_BACKOFF_S` to change those bounds. If the
-last chunk went out and nothing could be read after it, or YouTube
+live-verified. It is a resumable upload under your own OAuth client. The file
+is sent in chunks (8 MiB by default, in 256 KiB units). A dropped connection
+is resumed on the next run of the same row (same file, channel and metadata)
+from the last byte YouTube confirmed, never from a byte it did not. After six
+failures in a row with no progress, with exponential backoff capped at 64
+seconds, the row is held and the session is kept. Set
+`BLOWHORN_YOUTUBE_UPLOAD_MAX_ATTEMPTS` and
+`BLOWHORN_YOUTUBE_UPLOAD_MAX_BACKOFF_S` to change those bounds.
+
+If the last chunk went out and nothing could be read after it, or YouTube
 answers the upload as done with no video id, the activity is recorded as
-sent, outcome not read. Before any byte is sent, the path
-reads the channel the consent was given for and refuses a mismatch with
-`YT_CHANNEL_URL`. This protocol is implemented and has not been
-live-checked.
+sent, outcome not read. Before any byte is sent, the path reads the channel
+the consent was given for and refuses a mismatch with `YT_CHANNEL_URL`. This
+protocol is implemented and has not been live-checked.
 
 YouTube may lock uploads from an API project that has not passed
 Google's audit to private. Until `BLOWHORN_YOUTUBE_API_PROJECT_UNVERIFIED`
@@ -290,16 +304,17 @@ and `thumbnails.set` 50. Daily quotas reset at midnight Pacific Time.
 Optionally set `BLOWHORN_YOUTUBE_API_QUOTA_COSTS` (`method=units` pairs,
 comma separated) and `BLOWHORN_YOUTUBE_API_DAILY_UNITS`. A call whose
 configured cost would take the run past the configured daily units is
-not made, and the row is held. That is one pool. A cost you set for
-`videos.insert` is counted in it, which mixes Google's separate upload
-bucket into the shared units. Blowhorn does not split the buckets and
-does not hard-code 100 or 10,000. `search.list` is not called.
-`BLOWHORN_YOUTUBE_API_DAILY_UPLOADS` is an optional per-run upload count
-you set, not Google's 100-call `videos.insert` bucket. With nothing
-configured, nothing is pre-counted and the API's own answer decides.
-`quotaExceeded`, `uploadLimitExceeded`, `rateLimitExceeded` and any 429
-hold the row and halt the API path for the rest of the run, never fail
-it and never retry it.
+not made, and the row is held.
+
+That is one pool. A cost you set for `videos.insert` is counted in it, which
+mixes Google's separate upload bucket into the shared units. Blowhorn does
+not split the buckets and does not hard-code 100 or 10,000. `search.list` is
+not called. `BLOWHORN_YOUTUBE_API_DAILY_UPLOADS` is an optional per-run
+upload count you set, not Google's 100-call `videos.insert` bucket. With
+nothing configured, nothing is pre-counted and the API's own answer decides.
+`quotaExceeded`, `uploadLimitExceeded`, `rateLimitExceeded` and any 429 hold
+the row and halt the API path for the rest of the run, never fail it and
+never retry it.
 
 After a video upload answers with a video id, Blowhorn can set a custom
 thumbnail from the activity's `Image URL`. This runs only for a video
@@ -346,19 +361,22 @@ after that, or the walk stops on Checks or a channel mismatch, the row
 fails and the report tells you the draft is still in YouTube Studio.
 If attaching the file itself fails after the browser may have sent it,
 the report says Studio may have saved a draft; check YouTube Studio.
+
 When the attach itself succeeded, Blowhorn also records the leftover
 draft for that row on this computer (owner-only, next to the Data API
 upload sessions, and not in your Blowhorn account). A later Studio post
 of the same row is held and the file is not attached again. The run
 summary for that hold says "held (Studio draft to resolve)". A hold for
-a daily cap still says "held (daily cap)". The one
-sentence names the draft's title, when it was attached, and the video
-id or Studio address when the walk read one, and it tells you to delete
-or finish the draft in YouTube Studio, then run `blowhorn post
---resolve-studio-draft` for the row. That command clears the record for
-the pending YouTube uploads the post would run. It does not open
-Chrome, attach a file, or mark the activity done. The next post
-attaches again. A Studio post that clicks the final button clears the
+a daily cap still says "held (daily cap)".
+
+The one sentence names the draft's title, when it was attached, and the video
+id or Studio address when the walk read one, and it tells you to delete or
+finish the draft in YouTube Studio, then run `blowhorn post
+--resolve-studio-draft` for the row. That command clears the record for the
+pending YouTube uploads the post would run. It does not open Chrome, attach a
+file, or mark the activity done. The next post attaches again.
+
+A Studio post that clicks the final button clears the
 record too. A Data API upload of the row leaves the record where it is
 and still resumes its own session. A plan-only `--dry-run` does not
 download the file, so it cannot see the record.
@@ -391,13 +409,13 @@ day and 1 an hour, 60 reactions a day and 15 an hour, 20 comments a day
 and 5 an hour, 20 outreach a day and 5 an hour. A preset takes a
 quarter, a half, or all of those, and a daily cap you set can only
 lower them. YouTube stays experimental there, so outreach stays off
-under Safety on and Weapons tight and is on under Weapons free. There
-is no subscribe command yet, so a subscribe does not run. Uploads are
-the only activity whose daily ceiling matches that gate. Likes,
-comments, replies, Posts-tab posts and subscribes do not.
-The YouTube activities hold at the table above. A scheduled YouTube
-activity is also counted as a post on the Risk Profile gate (3 a day,
-1 an hour).
+under Safety on and Weapons tight and is on under Weapons free.
+
+There is no subscribe command yet, so a subscribe does not run. Uploads are
+the only activity whose daily ceiling matches that gate. Likes, comments,
+replies, Posts-tab posts and subscribes do not. The YouTube activities hold
+at the table above. A scheduled YouTube activity is also counted as a post on
+the Risk Profile gate (3 a day, 1 an hour).
 
 Two of your own daily caps also hold YouTube runs: `defaults.caps.youtube.comment_per_day`
 (comments and replies together) and `defaults.caps.youtube.reaction_per_day` (likes). A

@@ -27,13 +27,18 @@ and an activity whose lease lapsed is reclaimable by the next pass.
 `blowhorn schedule list` shows each activity and whether it is due.
 `blowhorn schedule get` returns one activity with all fields.
 `blowhorn schedule upsert` creates or updates an activity from a JSON
-payload (`--activity` names the activity; `--expected-fingerprint` rejects the
-write when the activity changed underneath you). An update that gives a
+payload (`--activity` names the activity; a new activity's number is
+assigned by your Blowhorn account and printed when the create lands; `--expected-fingerprint` rejects the
+write when the activity changed underneath you).
+
+An update that gives a
 completed or failed activity a new `Next Run At`, or changes its `Run At`,
 schedules it again on the same activity: `Status` becomes `scheduled` and
 `Retry Count` 0, so it gets its full `Max Retries` again, and its last run
 and last error are kept. Raising `Max Retries` alone does not (see
-[Schedule a job](/docs/how-to/schedule/schedule-a-job/)). `blowhorn schedule delete`
+[Schedule a job](/docs/how-to/schedule/schedule-a-job/)).
+
+`blowhorn schedule delete`
 removes an activity by number. `blowhorn schedule validate` checks every activity
 against the schema and names every reason one fails; an activity whose command
 cannot be scheduled is named once, for its command. `blowhorn schedule bootstrap` previews or writes a
@@ -44,9 +49,33 @@ or pass `--ignore-risk`. A limit the platform publishes still applies.
 
 ## Param values
 
-A param whose type the activity catalog fixes is refused when it does not parse, with the same wording on every surface. An integer param (`limit`, `lookback`, `older_than`, `sample`) must be a whole number, and a boolean param (`headless`, `headed`, `verbose`, `apply`, and the reconcile flag) must be true or false (`1`, `true`, `yes`, `on`, `y`, and their false counterparts). `blowhorn schedule upsert`, the MCP `schedule_upsert` tool, and the desktop editor all refuse the write, so a typo like `limit=2o` never stores a silent 0. An activity already stored with such a value loads as invalid: the pass skips it, and `schedule list` and `schedule why` name the bad param, until a corrected upsert replaces it. An empty param value is absent, and the run takes the flag's default.
+A param whose type the activity catalog fixes is refused when it does not parse, with the same wording on every surface. An integer param (`limit`, `lookback`, `older_than`, `sample`) must be a whole number, and a boolean param (`headless`, `headed`, `verbose`, `apply`, and the reconcile flag) must be true or false (`1`, `true`, `yes`, `on`, `y`, and their false counterparts).
+
+`blowhorn schedule upsert`, the MCP `schedule_upsert` tool, and the desktop editor all refuse the write, so a typo like `limit=2o` never stores a silent 0. An activity already stored with such a value loads as invalid: the pass never runs it, and `schedule list` and `schedule why` name the bad param, until a corrected upsert replaces it.
+
+When such an activity falls due, the pass claims it only to record why in your Blowhorn account: its last outcome reads failed, with `Blowhorn cannot run this schedule:` and the reasons as its last error, so whoever made the schedule sees the cause there too. An empty param value is absent, and the run takes the flag's default.
 
 A new write must also carry every param the activity catalog marks required for its command (`follow` needs `target`, for example). `blowhorn schedule upsert`, the MCP `schedule_upsert` tool, and the desktop editor refuse a write without one in the same words, for example `Missing param “target” for command “follow”: an unattended run cannot do without it`, because a scheduled run has no one to ask and would fail every time. The rule applies to new writes only: an activity stored before it still loads and runs.
+
+## Schedules Blowhorn cannot address
+
+Your Blowhorn account numbers every schedule (`params.rowNumber`). A schedule
+that reaches the pass with no number, or two live schedules that share one,
+never fail the whole list: the other activities still run. Such a schedule
+is never run. When it falls due, the pass claims it to record why in your
+Blowhorn account, as above, naming it by its name and id.
+
+## Dry runs, cancelled schedules and a content item target
+
+| Schedule field | What the pass does |
+|---|---|
+| `dryRun` true | Runs the activity with `--dry-run`: it rehearses, writes its run record, and never posts or acts on a platform. An activity that reaches Hacker News, whose dry run still signs in, is held and never claimed |
+| `status` `cancelled` | Never due and never claimed, `trigger-now` included, until it is set to `scheduled` or `pending` again |
+| `targetType` `content_item` with a `targetId` | A `post` activity posts that one content item and no other item of its queue; any other activity ignores the target |
+
+A run that wrote its run record releases its claim with the record's event
+(`outcomeEventId`), so your Blowhorn account links the schedule's last outcome to the
+run's detail.
 
 ## Recurrence
 
@@ -75,41 +104,50 @@ cannot do the work is refused by name before anything opens.
 
 ## Risk Profile
 
-An activity may carry its own Risk Profile: set the `Risk Profile`
+An activity may carry its own Risk Profile. Set the `Risk Profile`
 column to `cautious`, `standard` or `brisk` (or write
-`risk_profile=cautious` in its Params), and that activity runs that
+`risk_profile=cautious` in its Params; your Blowhorn account stores it as the
+schedule's `posture`), and that activity runs that
 preset end to end (pace, caps, quiet hours and the pause after a
-sign-in challenge) while the same profile on the same platform runs
+sign-in challenge). The same profile on the same platform runs
 its usual preset everywhere else. Leave it blank and the activity
 inherits the profile's preset, exactly as before. A hold or a run
 report names the source as `schedule` when the activity's own setting
 decided it. `blowhorn schedule list` shows each activity's own setting,
-the preset it effectively runs and where that preset came from. The
-app's activity editor and the **Rules** row of the item's details dialog show the same column as **rules of
-engagement**, with `cautious` as Safety on, `standard` as Weapons tight
-and `brisk` as Weapons free; the stored value does not change.
+the preset it effectively runs and where that preset came from.
+
+The app's activity editor and the **Rules** row of the item's details dialog
+show the same column as **rules of engagement**, with `cautious` as Safety on,
+`standard` as Weapons tight and `brisk` as Weapons free; the stored value does
+not change.
 
 The activity's own setting is kept as set, looser than the profile's or
 the platform's choice or not; it is never pulled back to the Posture
 page. Only the warm-up and a limit the platform itself publishes stand
-above it. `blowhorn schedule get <activity> --json` carries
+above it.
+
+`blowhorn schedule get <activity> --json` carries
 `published_limits`: each limit the platform publishes on the activity's
 action (count, window, the platform's page and the day it was read), and
-`above`, the presets whose cap for that profile would go past it. A cap
-that would go past one is cut to it, and the tick prints
-`Activity N: the brisk setting would allow … so this stops at …`. An
-activity whose published window is already full is held as
-`held by X's published limit (…)`, a `trigger-now` included. `--ignore-risk`
-passes the other Posture checks for that one run and still stops at the
-platform's own limit. The limits themselves
-are listed under
-[A limit the platform publishes is the one hard stop](/docs/how-to/settings/choose-your-rules-of-engagement/#a-limit-the-platform-publishes-is-the-one-hard-stop).
+`above`, the presets whose cap for that profile would go past it.
+
+A cap that would go past one is cut to it, and the tick prints `Activity N:
+the brisk setting would allow … so this stops at …`. An activity whose
+published window is already full is held as `held by X's published limit (…)`,
+a `trigger-now` included. `--ignore-risk` passes the other Posture checks for
+that one run and still stops at the platform's own limit. The limits
+themselves are listed under [A limit the platform publishes is the one hard
+stop](/docs/how-to/settings/choose-your-rules-of-engagement/#a-limit-the-platform-publishes-is-the-one-hard-stop).
 
 ## Visibility
 
 An activity may carry its own visibility: write `visibility=private`
 in its Params and that activity's completed runs stay inside your org,
-never appearing in the public activity feed on blowhorn.ai. Leave the
+never appearing in the public activity feed on blowhorn.ai. Your Blowhorn account
+stores it as the schedule's `visibility` (`public`, `org` or `private`);
+`org` keeps runs off the public feed as `private` does.
+
+Leave the
 entry out, or set it to `public`, and the activity follows your
 account's [Share my activity publicly](/docs/how-to/settings/share-activity/)
 setting. The account setting still wins: with it off, nothing from any

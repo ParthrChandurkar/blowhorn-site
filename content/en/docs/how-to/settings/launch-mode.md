@@ -78,7 +78,7 @@ and not your daily one. Mac only.
 
 **What you are trading.** That Chrome's debugging port has no password and
 asks for no Allow. It is bound to `127.0.0.1`, so nothing off this computer can
-reach it, but `127.0.0.1` is shared by every macOS user on this Mac: any
+reach it. But `127.0.0.1` is shared by every macOS user on this Mac: any
 program running as you, **or as any other user signed in on this Mac**, can
 drive that Chrome and read its cookies, for every account signed in there. That
 is why this route is off by default: `start` and `install-agent` refuse unless

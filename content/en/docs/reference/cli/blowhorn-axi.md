@@ -1526,12 +1526,14 @@ Output: text.
 List the content queue's activities with their state and, for each, the profiles a post run would select it for right now. One read of the store; nothing is written and no browser opens.
 
 ```text
-blowhorn-axi content list [-h] [--pending] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+blowhorn-axi content list [-h] [--pending] [--limit LIMIT] [--offset OFFSET] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
 ```
 
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
 | `--pending` | boolean | `false` | Only activities still pending |
+| `--limit` | string |  | Read at most this many activities from where `--offset` starts, instead of the whole queue. At most 500; a larger number is read as 500. A filter still applies after that window, so the list can be shorter while more remain. With `--json` the answer carries window.nextOffset. |
+| `--offset` | string |  | Where a `--limit` window starts, in activities. Defaults to 0. Requires `--limit`. |
 | `--profile` | string |  | Profile context |
 | `--platform` | string |  | Platform scope |
 | `--exclude` | string |  | Profiles to exclude when using `--profile` all |
@@ -1557,12 +1559,14 @@ Output: text.
 List the posts as one list: every post in the content queue with its own schedule inline, then the schedule's jobs as rows of their own, labelled by their command.
 
 ```text
-blowhorn-axi content posts [-h] [--pending] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+blowhorn-axi content posts [-h] [--pending] [--limit LIMIT] [--offset OFFSET] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
 ```
 
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
 | `--pending` | boolean | `false` | Only activities still pending |
+| `--limit` | string |  | Read at most this many activities from where `--offset` starts, instead of the whole queue. At most 500; a larger number is read as 500. A filter still applies after that window, so the list can be shorter while more remain. With `--json` the answer carries window.nextOffset. |
+| `--offset` | string |  | Where a `--limit` window starts, in activities. Defaults to 0. Requires `--limit`. |
 | `--profile` | string |  | Profile context |
 | `--platform` | string |  | Platform scope |
 | `--exclude` | string |  | Profiles to exclude when using `--profile` all |
@@ -1784,12 +1788,14 @@ Output: text.
 List scheduled actions and whether they are currently due. With several machines sharing the store the Locked By column names the holder.
 
 ```text
-blowhorn-axi schedule list [-h] [--due-only] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
+blowhorn-axi schedule list [-h] [--due-only] [--limit LIMIT] [--offset OFFSET] [--profile PROFILE] [--platform PLATFORM] [--exclude EXCLUDE] [--dry-run]
 ```
 
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
 | `--due-only` | boolean | `false` | Only actions that are currently due |
+| `--limit` | string |  | Read at most this many activities from where `--offset` starts, instead of the whole queue. At most 500; a larger number is read as 500. A filter still applies after that window, so the list can be shorter while more remain. With `--json` the answer carries window.nextOffset. |
+| `--offset` | string |  | Where a `--limit` window starts, in activities. Defaults to 0. Requires `--limit`. |
 | `--profile` | string |  | Profile context |
 | `--platform` | string |  | Platform scope |
 | `--exclude` | string |  | Profiles to exclude when using `--profile` all |
