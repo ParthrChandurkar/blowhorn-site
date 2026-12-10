@@ -155,7 +155,7 @@ What each public command needs, and which engine answers it:
 | `chrome attach-chrome` | - | - | - | - | - | - | rust | no | destructive | - | yes |
 | `chrome confirm` | - | - | yes | yes | yes | - | rust | no | destructive | - | yes |
 | `chrome create-profile` | - | - | yes | - | - | - | rust | no | write | - | yes |
-| `chrome discover` | - | - | - | yes | yes | - | rust | no | destructive | - | yes |
+| `chrome discover` | - | - | - | yes | yes | - | rust | yes | destructive | - | yes |
 | `chrome extension-enable` | - | - | yes | - | - | - | rust | no | write | - | yes |
 | `chrome extension-install` | - | - | yes | - | yes | - | rust | yes | destructive | - | yes |
 | `chrome extension-mode` | - | - | - | - | yes | - | rust | yes | destructive | - | yes |

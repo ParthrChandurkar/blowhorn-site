@@ -107,6 +107,14 @@ is missing, then follow its one button:
 
 - **Download the Blowhorn app** - the app is not installed.
 - **Update the Blowhorn app** - the app is too old for this extension.
+  The panel says so only when the app itself reports an older version.
+- **Repair** - Chrome could not start Blowhorn's connection to the app, or
+  the app's setup status could not be read. Downloading the app again does
+  not fix this. **Repair** opens the app and sets the connection up again;
+  the app also repairs it by itself the next time it opens. If that does
+  not help, quit and reopen Blowhorn, or run `blowhorn setup --yes` in
+  Terminal, then reopen Chrome. The panel's **Details** line says what
+  went wrong: include it when you contact support.
 - **Finish setup in Blowhorn** - Blowhorn changed in a way that needs the
   guided setup again; opens it in the app. Updating alone never asks for
   it again; it appears only when a new version of Blowhorn needs
