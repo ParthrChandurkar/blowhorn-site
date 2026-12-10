@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 {{- $theme := partial "theme.html" . -}}
-<html lang="en" data-theme="{{ $theme.id }}">
+<html lang="en" data-theme="{{ $theme.id }}"{{ if eq .Params.exclude_search true }} data-pagefind-ignore="all"{{ end }}>
   <head>
     {{ partial "head.html" . }}
     {{- block "head" . }}{{ end }}
