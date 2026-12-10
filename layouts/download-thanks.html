@@ -75,15 +75,13 @@
         </ol>
 
         {{- with site.Data.tells.thanks }}
-        <div class="tells-thanks glass">
+        <div class="tells-thanks">
+          <img class="tells-thanks-logo" src="{{ "assets/brand/logo/tells/tells-icon.svg" | relURL }}" alt="" width="96" height="96" loading="lazy">
           <p>{{ .text }}</p>
-          <a class="button button-secondary" href="{{ partial "tells-link.html" (dict "placement" "thanks") }}">{{ .link }}</a>
+          <a class="button tells-thanks-button" href="{{ partial "tells-link.html" (dict "placement" "thanks") }}">{{ .link }}</a>
         </div>
         {{- end }}
 
-        <div class="thanks-updates">
-          {{ partial "newsletter.html" (dict "id" "updates-email" "label" "Get release updates" "button" "Sign up" "class" "newsletter-center" "page" .) }}
-        </div>
         <p class="thanks-help caption muted">Need a hand? See the <a href="{{ "docs/how-to/set-up/install-the-app/" | relURL }}">install guide</a>.</p>
       </div>
     </main>

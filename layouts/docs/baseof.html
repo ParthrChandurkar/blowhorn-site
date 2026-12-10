@@ -27,10 +27,12 @@
         {{ partial "breadcrumb.html" . -}}
         {{ end -}}
         {{- block "main" . }}{{ end }}
+        {{- $endCards := printf "%s%s" (partial "tells-docs-card.html" (dict "page" . "where" "end")) (partial "docs-support-card.html" (dict "page" . "where" "end")) -}}
+        {{- with strings.TrimSpace $endCards }}
         <div class="docs-rail-cards-end">
-        {{- partial "tells-docs-card.html" (dict "page" . "where" "end") }}
-        {{- partial "docs-support-card.html" (dict "page" . "where" "end") }}
+{{ . | safeHTML }}
         </div>
+        {{- end }}
       </main>
       <aside class="docs-toc" aria-label="On this page">
         {{- partial "toc.html" . }}

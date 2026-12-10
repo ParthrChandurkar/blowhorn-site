@@ -64,24 +64,6 @@
   margin-top: var(--space-4);
 }
 
-.docs-rail-cards-end {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-4);
-  margin-top: var(--space-12);
-}
-
-.docs-rail-cards-end .docs-rail-card {
-  max-width: none;
-  margin-top: 0;
-}
-
-@media (min-width: 768px) {
-  .docs-rail-cards-end {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 .docs-rail-card > * {
   margin: 0;
 }
@@ -140,12 +122,41 @@
   margin-top: var(--space-8);
 }
 
+// End-of-page rail cards stack in one column on mobile and sit side by side
+// from 640px (matching .docs-quadrants) whenever at least two cards render,
+// avoiding wasted horizontal whitespace under 1280px or when TOC is collapsed.
+.docs-rail-cards-end {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-12);
+}
+
+.docs-rail-cards-end .docs-rail-card-end {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  margin-top: 0;
+}
+
+.docs-rail-cards-end .tells-docs-card-link,
+.docs-rail-cards-end .docs-support-card-link {
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+@media (min-width: 640px) {
+  .docs-rail-cards-end:has(.docs-rail-card:nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (min-width: 1280px) {
   .docs-rail-card-toc {
     display: block;
   }
 
-  .docs-rail-card-end {
+  .docs-rail-cards-end {
     display: none;
   }
 
@@ -153,8 +164,8 @@
     display: none;
   }
 
-  .docs-wrap.toc-collapsed .docs-rail-card-end {
-    display: block;
+  .docs-wrap.toc-collapsed .docs-rail-cards-end {
+    display: grid;
   }
 }
 
