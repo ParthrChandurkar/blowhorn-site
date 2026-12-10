@@ -149,7 +149,7 @@ platform the activity is addressed to:
 In the app, the same result is on the activity itself. Under **Activity**,
 the **Sent** filter shows each LinkedIn page post's latest impressions on its
 row (a repost's row stays blank: those figures belong to the post it
-reposted, and its Preview reads "Repost of <name>'s post", or just "Repost"
+reposted, and its Preview reads "Repost of `<name>`'s post", or just "Repost"
 when the post's author is unknown). Open a sent post and its **Result** row leads with that figure;
 click it to open the result in place, and **Back** to return to the post:
 
