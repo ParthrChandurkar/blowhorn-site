@@ -27,7 +27,8 @@ those stored rows. When the store has no LinkedIn page metrics, the report
 says so and still writes the rest. Stale figures give a stale report, and
 it says which exports its figures came from. The analytics
 screen states each number's freshness in its header for the same
-reason: a count without a date is decoration.
+reason: a count without a date is decoration. Performance shows the period
+you pick, and a figure that was not taken says "not collected yet".
 
 A dry run prints the tile shapes with no values, proving the shape of
 the read without touching a platform. Bluesky page-style tiles do not

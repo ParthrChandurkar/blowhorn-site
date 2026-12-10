@@ -198,6 +198,8 @@ Output: json with `--json`, text otherwise.
 
 List scheduled actions and whether they are currently due. With several machines sharing the store the Locked By column names the holder and marks this machine's own claims; a paused action reads paused: yes beside its due state, because due keeps meaning its time has passed.
 
+`--limit` reads that many activities from where `--offset` starts (0 when omitted), at most 500, instead of the whole queue. A larger number is read as 500. A filter still applies after that window, so the list can be shorter than the limit while more remain. With `--json` the answer carries window.nextOffset. `--offset` without `--limit` is an error.
+
 ```text
 blowhorn schedule list [OPTIONS]
 ```
@@ -205,6 +207,8 @@ blowhorn schedule list [OPTIONS]
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
 | `--due-only` | boolean | `false` | Show only activities that are currently due |
+| `--limit` | integer |  | Read at most this many activities from where `--offset` starts, instead of the whole queue. At most 500; a larger number is read as 500. A filter still applies after that window, so the list can be shorter while more remain. With `--json` the answer carries window.nextOffset. |
+| `--offset` | integer |  | Where a `--limit` window starts, in activities. Defaults to 0. Requires `--limit`. |
 | `--json` | boolean | `false` | Emit machine-readable JSON output |
 | `--platform` | string | `all` | Platform filter for `blowhorn schedule`: it selects which scheduled activities this command reads or acts on, and is not a platform blowhorn posts to directly. One of: bluesky, github, hn, linkedin, reddit, slack, x, youtube, all (`all` applies no filter, so every scheduled activity is included) |
 | `--pace` | string |  | Accepted by `blowhorn schedule list` because `--pace` is a global flag, but this command does no paced work -- it sleeps between nothing -- so the value changes nothing about how it runs and appears only in the Pace column of the -v summary. Resolved as CLI flag, then `BLOWHORN_PACE`, then defaults.pace in .blowhorn.yaml (normal when none is set); an unrecognized value is rejected before anything runs |
@@ -218,6 +222,7 @@ Examples:
 blowhorn schedule list --due-only --profile all
 blowhorn schedule list --profile all
 blowhorn schedule list --json
+blowhorn schedule list --limit 50 --json
 ```
 
 Output: json with `--json`, text otherwise.

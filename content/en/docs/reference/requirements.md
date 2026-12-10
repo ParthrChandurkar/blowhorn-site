@@ -159,7 +159,7 @@ What each public command needs, and which engine answers it:
 | `chrome extension-enable` | - | - | yes | - | - | - | rust | no | write | - | yes |
 | `chrome extension-install` | - | - | yes | - | yes | - | rust | yes | destructive | - | yes |
 | `chrome extension-mode` | - | - | - | - | yes | - | rust | yes | destructive | - | yes |
-| `chrome extension-status` | - | - | - | - | yes | - | rust | no | ro | - | yes |
+| `chrome extension-status` | - | - | - | - | yes | - | rust | yes | ro | - | yes |
 | `chrome map` | - | - | yes | - | - | - | rust | yes | destructive | - | yes |
 | `chrome open` | - | - | yes | - | - | - | rust | yes | write | - | yes |
 | `chrome open-profile` | - | - | yes | - | - | - | rust | no | write | - | yes |

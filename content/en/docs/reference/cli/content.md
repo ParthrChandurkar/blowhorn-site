@@ -118,6 +118,8 @@ List the content queue's activities with their state and, for each, the profiles
 
 `--profile` keeps activities addressed to those profiles or to `all`; `--platform` keeps one platform; `--pending` keeps only activities some profile would pick up now. `--json` is the shape the desktop app's Content screen reads, fingerprints included.
 
+`--limit` reads that many activities from where `--offset` starts (0 when omitted), at most 500, instead of the whole queue. A larger number is read as 500. A filter still applies after that window, so the list can be shorter than the limit while more remain. With `--json` the answer carries window.nextOffset. `--offset` without `--limit` is an error.
+
 ```text
 blowhorn content list [OPTIONS]
 ```
@@ -125,6 +127,8 @@ blowhorn content list [OPTIONS]
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
 | `--pending` | boolean | `false` | Only posts some profile would pick up right now: the posts `blowhorn post --check-queue` lists |
+| `--limit` | integer |  | Read at most this many activities from where `--offset` starts, instead of the whole queue. At most 500; a larger number is read as 500. A filter still applies after that window, so the list can be shorter while more remain. With `--json` the answer carries window.nextOffset. |
+| `--offset` | integer |  | Where a `--limit` window starts, in activities. Defaults to 0. Requires `--limit`. |
 | `--json` | boolean | `false` | Emit machine-readable JSON output (the shape the desktop app's Content screen reads) |
 | `--platform` | string | `all` | Platform filter for `blowhorn content`: `content list` keeps the activities whose Platform column names this platform, and no other content subcommand reads it. One of: bluesky, github, hn, linkedin, reddit, slack, x, youtube, all (`all` applies no filter, so every activity is listed) |
 | `--pace` | string |  | Accepted by `blowhorn content list` because `--pace` is a global flag, but this command does no paced work -- it sleeps between nothing -- so the value changes nothing about how it runs and appears only in the Pace column of the -v summary. Resolved as CLI flag, then `BLOWHORN_PACE`, then defaults.pace in .blowhorn.yaml (normal when none is set); an unrecognized value is rejected before anything runs |
@@ -138,6 +142,7 @@ Examples:
 blowhorn content list
 blowhorn content list --profile company
 blowhorn content list --platform x --pending --json
+blowhorn content list --limit 50 --json
 ```
 
 Output: json with `--json`, text otherwise.
@@ -148,6 +153,8 @@ List the posts as one list: every post in the content queue with its own schedul
 
 `--profile` and `--platform` filter both halves; `--pending` keeps only the posts some profile would pick up now (the jobs are not filtered by it). `--json` is the shape the desktop app's posts list reads, each post carrying its schedule and the jobs unlinked. One read of each half of the store; nothing is written and no browser opens.
 
+`--limit` reads that many posts and that many jobs from where `--offset` starts (0 when omitted), at most 500 of each, instead of the whole queue and schedule. A larger number is read as 500. A filter still applies after that window, so either half can be shorter than the limit while more remain. With `--json` the answer carries window.nextOffset for the posts and jobs_window.nextOffset for the jobs. `--offset` without `--limit` is an error.
+
 ```text
 blowhorn content posts [OPTIONS]
 ```
@@ -155,6 +162,8 @@ blowhorn content posts [OPTIONS]
 | Flag | Type | Default | Description |
 | --- | --- | --- | --- |
 | `--pending` | boolean | `false` | Only posts some profile would pick up right now: the posts `blowhorn post --check-queue` lists |
+| `--limit` | integer |  | Read at most this many activities from where `--offset` starts, instead of the whole queue. At most 500; a larger number is read as 500. A filter still applies after that window, so the list can be shorter while more remain. With `--json` the answer carries window.nextOffset. |
+| `--offset` | integer |  | Where a `--limit` window starts, in activities. Defaults to 0. Requires `--limit`. |
 | `--json` | boolean | `false` | Emit machine-readable JSON output (the shape the desktop app's Content screen reads) |
 | `--platform` | string | `all` | Platform filter for `blowhorn content`: `content list` keeps the activities whose Platform column names this platform, and no other content subcommand reads it. One of: bluesky, github, hn, linkedin, reddit, slack, x, youtube, all (`all` applies no filter, so every activity is listed) |
 | `--pace` | string |  | Accepted by `blowhorn content posts` because `--pace` is a global flag, but this command does no paced work -- it sleeps between nothing -- so the value changes nothing about how it runs and appears only in the Pace column of the -v summary. Resolved as CLI flag, then `BLOWHORN_PACE`, then defaults.pace in .blowhorn.yaml (normal when none is set); an unrecognized value is rejected before anything runs |
@@ -168,6 +177,7 @@ Examples:
 blowhorn content posts
 blowhorn content posts --profile company --json
 blowhorn content posts --platform x --pending --json
+blowhorn content posts --limit 50 --json
 ```
 
 Output: json with `--json`, text otherwise.

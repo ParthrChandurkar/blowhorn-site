@@ -83,6 +83,12 @@ blowhorn content posts
 # Only what a run would pick up now, as JSON.
 blowhorn content list --pending --json
 
+# The first 50 activities. With --json the answer says whether more remain.
+blowhorn content list --limit 50 --json
+
+# The first 50 posts and the first 50 jobs, each half saying where its next 50 start.
+blowhorn content posts --limit 50 --json
+
 # One profile's activities; only X activities.
 blowhorn content list --profile company
 blowhorn content list --platform x

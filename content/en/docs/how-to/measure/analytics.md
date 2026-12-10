@@ -60,8 +60,8 @@ row per profile; YouTube reads the 30 days ending yesterday, and a run that
 covers every platform leaves out a profile with no YouTube credential. Each
 run prints a receipt of the LinkedIn and X rows it collected, and a summary of the YouTube
 figures it read. In the
-app, the "results" screen collects on demand with "collect now" and draws
-the same series.
+app, Performance collects on demand with Collect now, under Details, and
+draws the period you pick.
 
 If the profile is not signed in to LinkedIn and the sign-in does not take, no
 page is read and nothing is recorded; the run says so. See
@@ -194,9 +194,8 @@ Performance for the posts an order just wrote.
 ## Export a chart
 
 Every chart in the app can be saved as a picture or as its data: an
-activity's result trend, and on **Performance** the followers line, new
-versus unfollowed (or the net change), activity by platform, activity per
-profile and the follower health table.
+activity's result trend, and on **Performance** the period trend, the
+engagement chart, activity per profile and the follower health table.
 
 1. Click **Export** at the right of the chart's title.
 2. Choose **Download PNG** or **Download CSV**, then where to save it.
@@ -213,7 +212,11 @@ total. A trend with two or three figures adds one `{figure}_share_pct` column
 each, the share of that figure's own total, as the chart draws it (a day above
 the latest reading is over 100). A day with
 no reading is an empty cell, never 0. The health table exports every row's
-monthly followers in one file, one row per profile or page and month.
+monthly followers in one file, one row per profile or page and month. The
+Performance trend exports one row per bucket: `date`, the metric
+(`impressions`, `engagement` or `followers`) and `previous`. A rate is the
+raw fraction. The engagement dialog exports `date` and one column per series
+on screen.
 
 Files are named `blowhorn-{activity}-{figures or chart}-{date}`, where the
 date is the day you export, and the activity part keeps its first 5 words, at most 40 characters:

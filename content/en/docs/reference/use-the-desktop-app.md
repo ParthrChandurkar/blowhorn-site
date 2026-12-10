@@ -223,7 +223,7 @@ The buttons at the bottom:
 - **Cancel** closes the order without saving.
 
 After you deploy, the debrief lists each platform and when its posts go out.
-**Debrief** opens Performance filtered to this order's posts. If a platform
+**Debrief** opens Performance on this order's posts. If a platform
 refuses, the debrief lists each refusal with **Re-engage** to retry or
 **Withdraw** to drop it. What already went out is never sent twice.
 
@@ -238,6 +238,10 @@ Activity holds every post, routine and past run in one place.
 
 - **List** and **Calendar** show the same items. Calendar has day, week and
   month views.
+- The first time Activity or its routines load, **List** shows the first rows
+  while the rest are read, and the footer says "loading the rest". Scrolling to
+  the end shows more as they arrive. Counts and the calendar wait for the whole
+  list, so a number you see is never a partial one.
 - **Filters** narrows by time (Past, Upcoming), recurrence (Once, Recurring),
   status and date range.
 - **History** is Activity with Past on and Upcoming off. Click a run to see
@@ -309,15 +313,22 @@ Home has two tabs:
 ## Performance
 
 <figure class="docs-figure">
-  <a href="/assets/docs/desktop-app/console-performance.webp"><img src="/assets/docs/desktop-app/console-performance.webp" alt="The Performance screen: filters for time, profiles and platforms, a bar chart of activity by platform over 30 days, and a table of what each profile did over the last 30 days." width="1400" height="1141" loading="lazy" decoding="async"></a>
-  <figcaption>Performance over the last 30 days. Shown with demo data.</figcaption>
+  <a href="/assets/docs/desktop-app/console-performance.webp"><img src="/assets/docs/desktop-app/console-performance.webp" alt="The Performance screen: a period trend, six figures, and cards for the top post, the best time and where it lands." width="1400" height="1141" loading="lazy" decoding="async"></a>
+  <figcaption>Performance. Shown with sample figures when nothing has been collected.</figcaption>
 </figure>
 
-**Performance** shows followers, growth and activity for each profile. It has
-three tabs: **Activity**, **History** and **Report**. It refreshes every 60
-seconds, and **Collect now** gathers fresh numbers. Every chart card has
-**Export** at the right of its title, which saves the chart as a PNG or its
-data as a CSV. See
+**Performance** shows how the period went. Pick 30 days, 90 days or 12
+months, a day, week or month grain, and all accounts or one. The chart draws
+impressions, engagement or followers, and Compare adds the previous period as
+a dashed line. Six figures sit under it: followers, engagement, clicks,
+reach, posts and click rate. A figure that was not collected says "Not
+collected yet". Engagement opens the rate by platform or by type. Three cards
+name the top post, the best time to post, and where the impressions landed.
+**Details** holds activity per profile, follower health, LinkedIn pages, the
+HTML report and **Collect now**. The screen refreshes every 60 seconds. The
+trend, the engagement chart and the charts inside Details each have
+**Export**, which saves a PNG or a CSV. With no readings of its own, the
+screen shows sample figures and a Sample tag. See
 [Collect and read your analytics](/docs/how-to/measure/analytics/).
 
 ## This computer

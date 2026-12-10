@@ -77,6 +77,9 @@ List what is scheduled and whether each activity is due:
 ```bash
 blowhorn schedule list
 blowhorn schedule list --due-only
+
+# The first 50 activities. With --json the answer says whether more remain.
+blowhorn schedule list --limit 50 --json
 ```
 
 Check every activity against the supported schema before it costs you a pass:
