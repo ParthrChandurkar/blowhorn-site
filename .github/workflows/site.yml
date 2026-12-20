@@ -170,13 +170,9 @@ jobs:
       - name: Verify downloaded security files
         run: make -o site-build check-security-headers
 
-      # keep_files preserves pr-preview/ across production deployments.
-      # peaceiris creates gh-pages on the first master deploy and adds .nojekyll.
-      - name: Publish production without removing previews
-        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./public
-          publish_branch: gh-pages
-          keep_files: true
-          cname: blowhorn.ai
+      - name: Synchronize production without removing previews
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          make site-publish

@@ -254,6 +254,10 @@ site-preview-validate:
 site-preview-prune:
 	python3 .github/scripts/site_preview.py prune
 
+## Synchronize the validated production build to gh-pages, preserving PR previews.
+site-publish:
+	python3 .github/scripts/site_publish.py
+
 ## Build blowhorn.ai for production with optional base URL (what CI deploys).
 site-build: check-go check-deps
 	set -e; \
@@ -876,6 +880,7 @@ clean:
 	site-preview-metadata \
 	site-preview-validate \
 	site-preview-prune \
+	site-publish \
 	build-production \
 	site-build \
 	site \

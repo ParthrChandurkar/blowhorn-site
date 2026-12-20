@@ -6,6 +6,7 @@ import os
 import subprocess
 from unittest.mock import patch
 import unittest
+import site_publish
 
 SPEC = importlib.util.spec_from_file_location("site_preview", Path(__file__).with_name("site_preview.py"))
 
@@ -224,6 +225,71 @@ class RetentionIntegrationTests(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in (self.repo / "pr-preview").iterdir()),
                          [f"pr-{n}" for n in range(4, 10)])
         self.assertIn('removed_prs_json=["3", "2", "1"]', self.out.read_text())
+
+    def production_build(self):
+        public = self.root / "public"
+        public.mkdir()
+        (public / "index.html").write_text("new production")
+        (public / ".well-known").mkdir()
+        (public / ".well-known/security.txt").write_text("security")
+        (public / "legacy").mkdir()
+        (public / "legacy/index.html").write_text("redirect")
+        return public
+
+    def test_publish_replaces_production_and_preserves_previews(self):
+        (self.seed / "obsolete.html").write_text("old")
+        self.git("-C", str(self.seed), "add", ".")
+        self.commit(self.seed, "Obsolete production", 9)
+        self.git("-C", str(self.seed), "push", "origin", "HEAD:gh-pages")
+        public = self.production_build()
+        site_publish.publish(public, str(self.remote), "new-source")
+        files = self.git("--git-dir", str(self.remote), "ls-tree", "-r", "--name-only", "gh-pages").splitlines()
+        self.assertEqual(set(files), {"index.html", "CNAME", ".nojekyll", ".well-known/security.txt",
+                                      "legacy/index.html"} | {f"pr-preview/pr-{n}/index.html" for n in range(1, 9)})
+        for name, value in (("index.html", "new production"), ("CNAME", "blowhorn.ai"),
+                            (".nojekyll", ""), ("legacy/index.html", "redirect"),
+                            ("pr-preview/pr-8/index.html", "8")):
+            self.assertEqual(self.git("--git-dir", str(self.remote), "show", f"gh-pages:{name}"), value)
+        tip = self.git("--git-dir", str(self.remote), "rev-parse", "gh-pages")
+        site_publish.publish(public, str(self.remote), "new-source")
+        self.assertEqual(self.git("--git-dir", str(self.remote), "rev-parse", "gh-pages"), tip)
+
+    def test_publish_creates_pages_branch(self):
+        remote = self.root / "empty.git"
+        self.git("init", "--bare", str(remote))
+        site_publish.publish(self.production_build(), str(remote), "first-source")
+        self.assertEqual(self.git("--git-dir", str(remote), "show", "gh-pages:index.html"), "new production")
+
+    def test_publish_retries_without_losing_concurrent_preview_changes(self):
+        run = subprocess.run
+        raced = False
+
+        def competing_push(args, **kwargs):
+            nonlocal raced
+            if not raced and args[:2] == ["git", "-C"] and args[3] == "push":
+                raced = True
+                (self.seed / "pr-preview/pr-1/index.html").unlink()
+                directory = self.seed / "pr-preview/pr-9"
+                directory.mkdir()
+                (directory / "index.html").write_text("9")
+                self.git("-C", str(self.seed), "add", "--all")
+                self.commit(self.seed, "Concurrent preview changes", 9)
+                self.git("-C", str(self.seed), "push", "origin", "HEAD:gh-pages")
+            return run(args, **kwargs)
+
+        with patch.object(site_publish.subprocess, "run", side_effect=competing_push), patch.object(site_publish.time, "sleep"):
+            site_publish.publish(self.production_build(), str(self.remote), "new-source")
+        self.assertTrue(raced)
+        files = self.git("--git-dir", str(self.remote), "ls-tree", "-r", "--name-only", "gh-pages").splitlines()
+        self.assertNotIn("pr-preview/pr-1/index.html", files)
+        self.assertIn("pr-preview/pr-9/index.html", files)
+        self.assertEqual(self.git("--git-dir", str(self.remote), "show", "gh-pages:index.html"), "new production")
+
+    def test_publish_rejects_artifact_with_preview_directory(self):
+        public = self.production_build()
+        (public / "pr-preview").mkdir()
+        with self.assertRaises(ValueError):
+            site_publish.publish(public, str(self.remote), "invalid-source")
 
 
 if __name__ == "__main__":

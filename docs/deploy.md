@@ -48,13 +48,14 @@ lint and the tests of the scripts that read a workflow file run in
    `site-production-build`. Pull request checks do not upload this artifact.
 5. After the checks pass, the `deploy` job downloads that exact build,
    [verifies its security files](security-headers.md#securitytxt), and
-   publishes it to `gh-pages` with `peaceiris/actions-gh-pages`. The job has
-   `contents: write`, sets `CNAME` to `blowhorn.ai`, and adds `.nojekyll`.
-   `keep_files: true` preserves `pr-preview/` when production is updated.
-   Like layer5io/docs, this also retains deleted production files; removing
-   an obsolete published file requires deliberate cleanup on `gh-pages`.
-   If production publishing loses a concurrent `gh-pages` push, rerun `Site`
-   on `master`; unlike retention, the production publisher does not retry.
+   publishes it to `gh-pages` with `make site-publish`
+   ([`.github/scripts/site_publish.py`](../.github/scripts/site_publish.py)).
+   The job has `contents: write`, sets `CNAME` to `blowhorn.ai`, and adds
+   `.nojekyll`. The publisher replaces the production tree with the validated
+   build, including redirects and hidden files, while preserving `pr-preview/`.
+   Obsolete production files are removed in the same commit as the new build.
+   If a concurrent `gh-pages` push wins, the publisher retries from the latest
+   branch tip up to five attempts. A failed publish fails the workflow.
      Every sitemap page must also render exactly one nonempty meta description.
 
 ### Pull request deployment previews
