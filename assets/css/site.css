@@ -5286,3 +5286,20 @@ img[role="button"] { cursor: pointer; }
 .onboarding-notice + h2 {
   margin-top: var(--space-6);
 }
+
+/* ---------- Demo sample post cards (/demo/) ---------- */
+.demo-sample-platform {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.demo-sample-platform .logo-tile {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+}
+.demo-sample-platform .logo-tile img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}

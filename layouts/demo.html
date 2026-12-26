@@ -62,10 +62,21 @@
             <h2 id="queue-title" class="h2">Load the queue</h2>
             <p class="muted">Add a sample post, or write your own. The board below fills as you add.</p>
           </div>
+          {{- $logos := dict
+            "LinkedIn" "assets/platforms/linkedin-in-bug.png"
+            "X" "assets/platforms/x-logo-black.png"
+            "Bluesky" "assets/platforms/bluesky-butterfly-blue.svg"
+            "Reddit" "assets/platforms/reddit-logo.png"
+            "Hacker News" "assets/platforms/hacker-news-y18.svg"
+            "Slack" "assets/platforms/slack-mark.svg"
+          -}}
           <ul class="grid grid-3 section-body">
             {{- range $i, $post := .Params.samples }}
             <li class="card {{ partial "card-variant.html" (dict "i" $i "grid" "grid-3" "n" (len $.Params.samples)) }}">
-              <p class="label">{{ $post.platform }}</p>
+              <p class="label demo-sample-platform">
+                {{- with index $logos $post.platform }}<span class="logo-tile" aria-hidden="true"><img src="{{ . | relURL }}" alt="" width="18" height="18" loading="lazy"></span>{{ end }}
+                <span>{{ $post.platform }}</span>
+              </p>
               <p>{{ $post.text }}</p>
               <p><button type="button" class="button button-secondary" data-demo-add data-demo-platform="{{ $post.platform }}" data-demo-text="{{ $post.text }}">Add to queue</button></p>
             </li>
