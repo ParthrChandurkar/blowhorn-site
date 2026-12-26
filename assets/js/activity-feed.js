@@ -1176,12 +1176,13 @@ export function readEmbeddedFeed(doc) {
 
 /* The transport for a feed URL, or null when the card has none (the bundled
    examples only). Only an https URL is accepted. No cookies or credentials
-   are sent. */
+   are sent. The card sits below the first screen, so the request yields to
+   what the page needs first (#1368). */
 export function feedTransport(url, fetchFn) {
   if (!isHttpsUrl(url || "", LIMITS.profileUrl)) return null;
   const doFetch = fetchFn || (typeof fetch === "function" ? fetch.bind(globalThis) : null);
   if (!doFetch) return null;
-  return () => doFetch(url, { headers: { accept: "application/json" }, credentials: "omit", referrerPolicy: "no-referrer" });
+  return () => doFetch(url, { headers: { accept: "application/json" }, credentials: "omit", referrerPolicy: "no-referrer", priority: "low" });
 }
 
 export function boot(doc) {

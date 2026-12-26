@@ -669,6 +669,7 @@ test("feedTransport takes only an https URL and sends no credentials", async () 
   await transport();
   assert.equal(calls[0].url, "https://cloud.example.test/api/events/feed?page=0&pagesize=20");
   assert.equal(calls[0].init.credentials, "omit");
+  assert.equal(calls[0].init.priority, "low");
   assert.equal(calls[0].init.headers.accept, "application/json");
 });
 

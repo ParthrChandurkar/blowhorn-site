@@ -112,4 +112,4 @@
 </aside>
 <script type="application/json" id="activity-feed-data">{{ $feed | jsonify | safeJS }}</script>
 {{- $js := resources.Get "js/activity-feed.js" | minify | fingerprint }}
-<script src="{{ $js.RelPermalink }}" type="module" defer></script>
+<script src="{{ $js.RelPermalink }}" type="module" defer fetchpriority="low"></script>
