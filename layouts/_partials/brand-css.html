@@ -10,9 +10,20 @@
   browser only discovers @font-face after that sheet downloads - late enough
   for font-display: swap to restyle .display headlines (notably
   #platforms-title) and score a layout shift. Same-origin only; crossorigin
-  is required for <link rel=preload as=font>. */ -}}
+  is required for <link rel=preload as=font>.
+
+  The home page also uses four more faces while loading, so it preloads
+  those too; otherwise each one can hang off the document as a late,
+  high-priority request (#1368). */ -}}
 <link rel="preload" href="{{ "assets/brand/fonts/BricolageGrotesque-Variable.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ "assets/brand/fonts/InstrumentSans-Regular.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+{{- if .IsHome }}
+{{- range slice "InstrumentSans-Medium" "InstrumentSans-SemiBold" "JetBrainsMono-Medium" }}
+<link rel="preload" href="{{ printf "assets/brand/fonts/%s.woff2" . | relURL }}" as="font" type="font/woff2" crossorigin>
+{{- end }}
+{{- /* Regular is first used far down the page, so it yields to the rest. */ -}}
+<link rel="preload" href="{{ "assets/brand/fonts/JetBrainsMono-Regular.woff2" | relURL }}" as="font" type="font/woff2" crossorigin fetchpriority="low">
+{{- end }}
 {{- (resources.Get "css/cards.css" | resources.Copy "assets/brand/cards.css").Publish }}
 {{- $siteCSS := resources.Get "css/site.css" -}}
 {{- $signalCSS := resources.Get "css/home-signal.css" -}}
