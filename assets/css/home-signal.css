@@ -910,10 +910,9 @@ html.hero-film-locked, html.hero-film-locked body { overflow: hidden; }
 /* Platforms treatments */
 .plat-toolbar {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: flex-start;
   margin-bottom: var(--space-8);
 }
 .plat-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
